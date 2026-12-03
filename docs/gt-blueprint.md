@@ -94,7 +94,7 @@ Green Terminal (GT) = **tradoor** as the base (it already has the heatmap, DOM, 
 
 ## 7. One installable app
 
-Tauri 2 shell (the exact pattern World Monitor ships: Tauri + sidecars) wrapping tradoor's web UI. Sidecars started by the shell: `tradoor-server` (+ recorder), World Monitor (Docker service or its own desktop binary), optional Ollama. **Open decision:** tradoor needs PostgreSQL 18 — bundle it, or port the `store` crate to SQLite (bigger change, cleaner desktop).
+Tauri 2 shell (the exact pattern World Monitor ships: Tauri + sidecars) wrapping tradoor's web UI. Sidecars started by the shell: `tradoor-server` (+ recorder), World Monitor (Docker service or its own desktop binary), optional Ollama. tradoor needs PostgreSQL 18 — **found:** `theseus-rs/postgresql-embedded` (Apache-2.0, Rust) can download PostgreSQL at compile time and bundle it inside a Rust binary, so the cheap path is a small sidecar binary that starts a bundled database for `tradoor-server`. Porting the `store` crate to SQLite stays the cleaner-but-bigger option.
 
 ## 8. Everything we have seen — take, ideas, or skip
 
@@ -153,5 +153,24 @@ Tauri 2 shell (the exact pattern World Monitor ships: Tauri + sidecars) wrapping
 
 1. Go ahead with Phase 0 (swap the repo to the tradoor snapshot)?
 2. AI: local-only (Ollama) or also allow cloud keys?
-3. Desktop database: bundle PostgreSQL or port to SQLite?
+3. Desktop database: bundle PostgreSQL via `postgresql-embedded` (cheap) or port to SQLite (bigger)?
 4. World Monitor: Docker sidecar, or its desktop app separately?
+
+## 12. Extra building blocks (found and verified 2026-12-02)
+
+Each fills a specific gap above. Licence and README checked; none is a trading terminal.
+
+| Piece | Licence | Language | Gap it fills | Phase |
+|---|---|---|---|---|
+| **theseus-rs/postgresql-embedded** | Apache-2.0 | Rust | Bundles PostgreSQL inside a binary ("bundled" feature downloads it at compile time) → GT desktop needs no separate database install | 6 |
+| **modelcontextprotocol/typescript-sdk** | MIT → Apache-2.0 (licence file in transition; both permissive, GitHub shows NOASSERTION) | TS | The official MCP client — how the AI panel talks to World Monitor's 108 tools and to GT's own tools | 3 |
+| **ollama/ollama-js** | MIT | TS | Local-model client (chat, streaming, tool calls) — AI panel with no cloud key | 3 |
+| **alex9smith/gdelt-doc-api** (+ GDELT 2.0 Doc API, free) | MIT | Python | Independent news check: coverage volume, tone, and breakdown by source country/language over time — a second opinion beside World Monitor's corroboration count | 2–4 |
+| **DIYgod/RSSHub** | AGPL-3.0 | TS | Turns thousands of sites (finance news included) into RSS feeds — GT's own news fallback when World Monitor is down; run as a sidecar | 4 |
+| **Binance Public Data** (data.binance.vision) | data free to download; the helper repo has no licence → GT writes its own downloader | — | Daily zips of trades, aggTrades, bookTicker and klines for every Binance market — free tick data to feed the replay backtester | 5 |
+| **nktkas/hyperliquid** | MIT | TS | Typed, tested Hyperliquid SDK (info API, WebSocket, signing with viem) — reference and fallback for GT's Hyperliquid features | optional |
+| **opensanctions/yente** | MIT | Python | HTTP API that matches names and addresses against OpenSanctions lists | 7+ |
+| **okx/agent-trade-kit** | MIT | TS | OKX's own MCP server for AI agents — a sign exchanges are exposing MCP; GT could use its read-only tools | optional |
+| **joaquinbejar/OrderBook-rs** | MIT | Rust | Thread-safe matching-engine order book — reference for realistic fills (hftbacktest already ships its own book/fill model, so not needed first) | optional |
+
+Also seen, not needed: `electric-sql/pglite` (Postgres in WASM, single connection, JS-only), `barter-rs` (MIT Rust engine framework — reference only), `altangent/ccxws` (MIT, 38-exchange WebSocket client, quiet since 2024), `ccxt` (MIT, 100+ exchanges — handy for quick venue additions, but tradoor's `venues` crate already covers 16).
