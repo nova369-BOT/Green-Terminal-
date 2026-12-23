@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Green Terminal · Backtest Studio (prototype)</title><link rel="stylesheet" href="studio.css"></head><body>
+<header><b class="logo">GT</b><span class="ttl">Backtest Studio</span><span class="proto">PROTOTYPE</span>
+<nav id="tabs" role="tablist" aria-label="Studio sections"></nav></header>
+<main>
+<aside id="setup">
+ <label for="mkt">Market</label><select id="mkt"></select>
+ <label for="strat">Strategy</label><select id="strat"></select>
+ <label for="pa"><span id="pan"></span><output id="pav"></output></label><input id="pa" type="range" min="0" max="7">
+ <label for="pb"><span id="pbn"></span><output id="pbv"></output></label><input id="pb" type="range" min="0" max="7">
+ <div class="fact" id="facts"></div>
+ <button id="pin" class="gold">+ Add to Compare</button>
+ <div class="side" id="score"></div>
+</aside>
+<section id="work"><div id="kpis" aria-label="Key results"></div><div id="view"></div></section>
+</main><div id="toast" role="status"></div>
+<script src="data.js"></script><script src="studio.js"></script></body></html>
