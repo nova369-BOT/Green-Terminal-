@@ -363,6 +363,64 @@ Apache-2.0 honourable mention if "MIT-like permissive" is acceptable:
 server (no Discord UI). **Strict-MIT + Discord-like + own server +
 voice/video ⇒ Sharkord is the find; production-maturity ⇒ Rocket.Chat.**
 
+### Sharkord vs Mezon — feature-by-feature list (verified 2026-12-26)
+
+Basis: Sharkord column = its repo README + code (v0.0.35). Mezon column =
+features Mezon *claims for its hosted mezon.ai product* in its README —
+that backend is not in the public repo, so those ●s describe their
+service, not code you can run. ● yes · ◐ partial/plugin/claimed-only ·
+— not in core · ❌ no.
+
+| Feature | Sharkord (you run it) | Mezon (their hosted product) |
+|---|---|---|
+| **Licence** | ✅ **MIT** (real LICENSE file) | ⚠️ README says MIT, **no LICENSE file** |
+| **Run your own server** | ✅ Binary or 1 Docker command; server+SFU+web in one | ❌ Client talks to their backend; C server/SFU unpublished |
+| Text channels + categories | ✅ | ✅ clans/channels |
+| Direct messages | ✅ | ✅ |
+| Group DMs | ◐ DMs advertised; group DM not in README | ✅ personal groups claimed |
+| Threads + replies | ✅ | ✅ |
+| Reactions / custom emoji | ✅ / ✅ | ✅ / ◐ (claimed, not detailed) |
+| Pins | ✅ | ◐ not in published feature list |
+| @mentions / role mentions | ✅ + channel references (`<#channel>`) | ✅ (Discord-style) |
+| #hashtags / topics | ❌ (search instead) | ◐ not detailed |
+| Search (messages/files, server-wide) | ✅ | ◐ not detailed in README |
+| Voice notes | ◐ upload audio files; no native voice-note UX claimed | ◐ not detailed |
+| File uploads | ✅ admin max-size (up to 2 GB), quotas per user/role, signed expiring URLs, up to 10 files/msg default | ✅ claims up to 500 MB files |
+| Video posts (upload / link embeds) | ✅ file cards + inline player for links (YouTube embeds) | ✅ file sharing (hosted) |
+| **Voice channels** | ✅ always-on channels, mediasoup SFU | ✅ |
+| 1:1 / group video calls | ✅ video in voice channels | ✅ claims HD to 1,000 users (their SFU) |
+| Screen sharing | ✅ | ✅ + recording/streaming claimed |
+| Noise suppression | ✅ RNNoise in client | ◐ not detailed (separate noise-supp. repo exists) |
+| Call recording / livestream (RTMP) | ❌ | ✅ claimed on hosted product |
+| Roles + per-channel permissions | ✅ incl. per-user overrides | ✅ custom roles, granular permissions |
+| Invites | ✅ usage limits + auto-role on join | ✅ (Discord-style) |
+| Events / calendar / RSVP | ❌ | ✅ built-in calendar claimed |
+| Polls | ❌ core (plugin could add) | ◐ not in published list |
+| Forward / share message to another chat | ❌ no forward/crosspost in code | ◐ hosted product UI; cross-server ❌ |
+| Stories / status | ❌ | ◐ not in published list |
+| Community discovery directory | ❌ (one instance = one community) | ✅ clans/discover + app store claimed |
+| Bots / apps | ◐ plugin SDK (server+client, message components, commands, scheduled tasks; e.g. music-bot, soundboard plugins) — no separate bot-account system advertised | ✅ bot framework + SDKs + app store on their platform |
+| Integrations | ◐ build your own plugin; tiny ecosystem (1★ plugins) | ✅ claims 100+ integrations/webhooks |
+| API | ✅ tRPC internal API + plugin actions | ✅ REST + WebSocket claimed |
+| SSO / OIDC | ◐ OIDC env config exists in v0.0.35 (`SHARKORD_OIDC_*`); off by default | ◐ not detailed (their stack lists Ory Hydra) |
+| **E2EE** | ❌ encrypted transport only; server stores messages/files | ✅ **claimed** E2EE + zero-knowledge (hosted — unauditable by you) |
+| AI moderation / translation / meeting summaries | ❌ | ✅ all claimed built-in |
+| Federation (other servers) | ❌ | ❌ |
+| Omnichannel (website/WhatsApp inbox) | ❌ | ❌ |
+| **Selling courses / payments** | ❌ (Phase-3 plugin + Courses service — see plan) | ◐ premium memberships + MMN token rewards — paid community, **not** a course shop/LMS |
+| Web client | ✅ served by your server | ✅ |
+| Desktop app | ✅ separate repo (Win/Mac/Linux) | ✅ product |
+| Android / iOS apps | ◐ community MIT Android client; ❌ no iOS | ✅ native apps claimed (repos not public) |
+| Push notifications | ◐ web client notifications; mobile push depends on client | ✅ smart/AI-filtered notifications claimed |
+| Scale / maturity | ⚠️ alpha, small-group positioning, 1.6k★ | ✅ hosted product claims millions of connections; repo itself 2.0k★ |
+
+**In one line:** Sharkord has the complete Discord core (chat, voice/video,
+screen-share, roles, files, plugins) *and you own the server*; Mezon-the-product
+adds E2EE claims, AI, events, recording/streaming, discovery and monetization
+*on servers you can never run yourself*. Everything Mezon has that Sharkord
+lacks is either hosted-only or Phase-3/4 plugin work — everything Sharkord
+has that Mezon lacks comes down to licence + ownership.
+
 ### Discourse / Mastodon — community add-ons, not messengers
 If you later want public forums (course Q&A) or a federated social feed,
 Discourse (GPL-2.0) and Mastodon (AGPL-3.0) are the standard open
