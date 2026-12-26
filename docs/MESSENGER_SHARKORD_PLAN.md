@@ -40,7 +40,7 @@ Docker container, SQLite + local files — the whole server is yours to run.**
 | **0 — Lab** ✅ packaged | `messenger-lab/sharkord` compose (4991 + 40000 tcp/udp, data volume, `SHARKORD_AUTOUPDATE=false`, `SHARKORD_WEBRTC_ANNOUNCED_ADDRESS` for public voice). Owner-token handling, backup drill | README 15-min script passes on your machine/VPS: 2 accounts, voice+camera+screen-share, restart survives |
 | **1 — Yours** | Fork + rebrand (name/logo/colors), domain + HTTPS for web port, OIDC (`SHARKORD_OIDC_*` exists in v0.0.35) or local accounts decision, roles/categories template for communities, moderation basics (roles, bans via permissions, audit habits), push notifications strategy for web/desktop/Android client | Private beta of ~20 users who live in it daily |
 | **2 — Calls/meetings polish** | Load-test voice channels, bitrate caps (`SHARKORD_WEBRTC_MAX_BITRATE`), TURN/announced-address correctness per network, meeting-link habits (voice channel = always-on room), screen-share audio checks | 10-person voice/screen session on mobile data + desktop |
-| **3 — Sell courses** | New Courses service beside Sharkord (own DB/API, Medusa MIT for orders/payments — Paystack/Flutterwave NGN + Stripe intl), LMS-lite (sections/lessons, preview, signed HLS video URLs, progress, MCQ, certificate PDF), purchase webhook → auto-invite to a private Sharkord course channel/category; live class = Sharkord voice/video or BBB link-out | ₦1 end-to-end: pay → Sharkord invite lands → lesson unlocks → progress → certificate |
+| **3 — Sell courses** | New Courses service beside Sharkord (own DB/API, Medusa MIT for orders/payments — Paystack/Flutterwave NGN + Stripe intl), LMS-lite (sections/lessons, preview, signed HLS video URLs, progress, MCQ, certificate PDF), purchase webhook → auto-invite to a private Sharkord course channel/category; live class = Sharkord voice/video or BBB link-out. **Shareable Course Cards** (plugin): post/re-share a course card into any DM/group/channel from one course source; public course page link for WhatsApp/X/etc. | ₦1 end-to-end: pay → Sharkord invite lands → lesson unlocks → progress → certificate; plus: share the card into a second chat and buy from there |
 | **4 — Depth** | Plugin-SDK extras first (soundboard/music exist upstream as examples): events/RSVP, scheduled messages, voice-note transcription, AI summaries (opt-in, privacy-labelled), paid member roles tied to Phase-3 entitlements | Second community/creator onboarded without hand-holding |
 | **5 — Re-evaluate scale** | If alpha bugs/member growth hurt: options are (a) fund/track upstream fixes, (b) migrate community to Rocket.Chat (MIT core) reusing the same Courses service. Courses service is deliberately base-agnostic so this stays possible | Decision recorded with load/bug data, not vibes |
 
@@ -75,6 +75,30 @@ to build it on:
   (Paystack/Flutterwave/Stripe) verifies → plugin grants role/invite →
   lesson videos served from signed HLS hosting (S3/MinIO + CDN), linked
   or embedded in the course channels.
+
+**"Share a video course to other chats" — reality check (code-verified
+2026-12-26):** Sharkord core has **no** course entity/library, **no**
+message forward/crosspost/clone action, and **no federation** (nothing
+to share *to* another server with). Closest built-ins: channel
+references (`<#channel>` chips inside a message), server-wide
+message/file search, and invite links that bring users into *your*
+server. So the shareable-course behaviour must be our Phase-3 plugin:
+
+- Creator builds the course **once** in the Courses service (sections →
+  HLS lesson videos, thumbnail, price) — not as chat uploads.
+- A **Course Card** (plugin message component: cover, title, lesson
+  count, price, Preview/Buy buttons) can be posted into **any chat**
+  — DM, group, public or private channel — via a plugin action/bot
+  command ("Share course to…"). The card only references the course ID:
+  no re-uploading, one source of truth, price/availability updates
+  everywhere at once.
+- The same course has a public web page/link, shareable to WhatsApp,
+  Telegram, X etc. Preview/trailer is free; buying grants an invite +
+  Student role on *our* Sharkord (signed lesson URLs, enrolment expiry,
+  progress in the Courses service).
+- Honest limit: sharing a card/link ≠ sharing the video files into
+  another community's server. Cross-server content federation does not
+  exist in Sharkord; buyers always join/watch via our server + site.
 
 ## Architecture target
 
