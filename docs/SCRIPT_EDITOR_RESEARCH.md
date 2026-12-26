@@ -285,5 +285,51 @@ underneath.
 *Out of scope for Algo v1: general JS/TS projects, Git UI, debugger/DAP,
 collaborative editing, extension marketplace, code-server/Theia full IDE.*
 
+## 9. Decision: the backtesting engine — NautilusTrader
+
+**Pick for Tradoor's MT5-style Strategy Tester: [NautilusTrader](https://github.com/nautechsystems/nautilus_trader)
+(32,850★, LGPL-3.0, pushed 2026-12-26).** It is the strongest open-source
+*engine* to embed: deterministic event-driven core written in Rust with a
+Python strategy API, backtests over quote/trade ticks, bars and order
+books at nanosecond resolution with fee, latency and fill models, and
+the **same strategy code runs backtest → paper → live** — exactly MT5's
+Tester→live promise, without MT5. Our job is only the shell (already
+prototyped) + a simple Tradoor `ctx` API translated into a Nautilus
+strategy inside the sandbox, so retail users never see its complexity.
+
+### Why it beats the runners-up (verified 2026-12-26)
+
+| Engine | ★ / Licence / Last push | Backtest strengths | Why not the core for Tradoor |
+|---|---|---|---|
+| **NautilusTrader** ✅ | 32,850 · LGPL-3.0 · 2026-12-26 | Tick/bar/order-book realism, costs+latency+fills modelled, multi-venue/multi-asset (FX, crypto, equities, futures), backtest→live parity, pip/Docker embeddable library | Steep API (hidden behind our `ctx` layer); **no UI/optimiser built in** — we already build the MT5 shell; v1.231 is the production line (pin it; ignore 2.0 RCs for live capital) |
+| QuantConnect LEAN | 23,173 · Apache-2.0 · 2026-12-24 | Mature event-driven tester, Python/C# EAs, fees/slippage/fill reality models, many broker integrations | C# engine + Docker/data ops burden; cloud/data/compute are separate paid layers; heavier to embed per-user than a Python library |
+| Jesse | 8,947 · MIT core · 2026-12-18 | Best *ready-made* tester UX: built-in editor, interactive charts with trades, Optuna optimisation, Monte Carlo, multi-timeframe no-lookahead, metrics | ⚠️ Crypto-first (traditional markets = backtest-only data imports); **no slippage model**; it's a full app (own project + Postgres/Redis), not an embeddable library; **live trading is a separately-licensed paid plugin** — wrong core for a multi-tenant commercial platform |
+| Freqtrade | 58,381 · GPL-3.0 · 2026-12-25 | Complete crypto bot: backtest, Hyperopt, dry-run, WebUI | GPL-3.0 + crypto-only; reference for UI ideas, not our FX/gold/crypto engine |
+| bt | 3,067 · MIT · 2026-12-25 | Portfolio/rebalancing backtests with cost models | Allocation-style, not EA order execution; no live path |
+| zipline-reloaded | 2,056 · Apache-2.0 · 2026-12-24 | Quantopian-style event-driven research | Data-bundle pipeline/US-equity heritage; no live/UI |
+| backtesting.py | 9,497 · **AGPL-3.0** · 2026-08-05 | Simple, pretty plots + optimiser | AGPL network-copyleft — avoid embedding in a closed SaaS |
+| VectorBT / PyBroker | 10,315 / 3,753 · **Commons Clause** | Vectorised parameter sweeps | Commons Clause restricts selling/hosting — research only unless licensed |
+
+### How it slots into Tradoor (MT2 implementation sketch)
+
+```
+User EA (simple Python ctx API, §6 templates)
+  → adapter wraps it as a Nautilus Strategy (on_bar → user main(ctx))
+  → runs in Piston sandbox worker (§7): BacktestEngine + SimulatedExchange
+    (fees, spread/slippage, latency from broker spec; bars/ticks from catalog)
+  → fills/positions/equity → metrics JSON → Strategy Tester UI
+    (visual mode = replay fills on chart; optimisation = parallel passes;
+     forward test = train period → unseen forward period)
+  → later: same strategy → LiveNode via broker adapter (own MT5-broker
+    bridge service translates orders; keys never inside the sandbox)
+```
+
+Licence note: LGPL-3.0 permits commercial use as a library — keep the
+engine unmodified/isolated (our adapter + UI are separate code). This is
+engineering guidance, not legal advice; confirm before launch.
+
+*Out of scope for Algo v1: general JS/TS projects, Git UI, debugger/DAP,
+collaborative editing, extension marketplace, code-server/Theia full IDE.*
+
 *Snapshot 2026-12-26 via GitHub API (stars/licence/push dates) + project docs.
 Re-verify before committing money — editors move fast.*
