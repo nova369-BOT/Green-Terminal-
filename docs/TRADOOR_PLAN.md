@@ -71,6 +71,10 @@ everywhere, the videos themselves never copy.
 Market data · charts/indicators · backtester · paper + live broker orders ·
 portfolio/P&L · alerts. *(Your existing trading engine/research is the
 starting point for this module.)*
+**Script Editor** (Monaco + Pyright/Ruff accuracy layer, Pyodide/Piston
+runner — researched in [`SCRIPT_EDITOR_RESEARCH.md`](./SCRIPT_EDITOR_RESEARCH.md)):
+full IntelliSense, live diagnostics, format-on-save, templates, version
+diff, Run/Backtest from inside Tradoor.
 
 ### B. Community — Sharkord, MIT, self-hosted ✅ chosen
 Chat channels/categories · DMs · threads/reactions/pins/search · **voice
