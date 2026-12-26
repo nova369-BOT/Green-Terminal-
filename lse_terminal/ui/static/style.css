@@ -4987,6 +4987,87 @@ body { padding-bottom: 22px; padding-left: 62px; }
   background: #05080a;
 }
 
+/* ── COMMUNITY (Sharkord): same chrome family as G-FLOW. The frame sits
+   directly in the stage (no portal needed: Sharkord is its own origin and
+   only ever lives here). Hidden sections use display:none !important so a
+   rail switch can never leave the community painted over another page;
+   the frame element itself is never unmounted or re-src'd on tab leave,
+   so the Sharkord session stays warm like #of-frame. ── */
+#community {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: #05080a;
+}
+#community.hidden { display: none !important; }
+#community-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 10px;
+  background: #0a0f0c;
+  border-bottom: 1px solid #b08d57;
+  font: 11px/1 var(--mono, ui-monospace, Menlo, Consolas, monospace);
+  color: #9aa79d;
+  flex: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#community-bar .of-k { font-size: 9px; letter-spacing: 0.12em; opacity: 0.7; }
+#community-bar > .of-k:first-child { color: #b08d57; opacity: 1; font-weight: 700; }
+#community-bar .of-v { color: #f4f1e8; }
+#community-bar .of-v.on { color: #34c77b; }
+#community-bar .of-v.off { color: #9aa79d; }
+#community-bar .of-sep { width: 1px; height: 14px; background: #2c3b32; }
+#community-bar .of-flex { flex: 1; }
+#community-bar .of-link {
+  color: #9aa79d;
+  background: transparent;
+  text-decoration: none;
+  border: 1px solid #2c3b32;
+  padding: 3px 8px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+#community-bar .of-link:hover { color: #f4f1e8; border-color: #b08d57; }
+#community-offline {
+  flex: none;
+  padding: 14px 16px;
+  background: #0a0f0c;
+  border-bottom: 1px solid #2c3b32;
+}
+#community-offline.hidden { display: none !important; }
+#community-offline-title {
+  font: 600 13px/1.3 var(--sans, system-ui, sans-serif);
+  color: #b08d57;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+#community-offline-detail {
+  font: 11px/1.5 var(--mono, ui-monospace, monospace);
+  color: #9aa79d;
+  max-width: 960px;
+  white-space: pre-wrap;
+}
+#community-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: #05080a;
+}
+#community-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #05080a;
+}
+
 /* ── G-Flow dock inside Price & Chart: LSE chart stays the left pane,
    the complete order-flow engine rides the right pane. Same racing-green
    + brass chrome as the full G-Flow page (reuses .of-k/.of-v/.of-link). ── */

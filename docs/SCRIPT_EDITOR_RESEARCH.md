@@ -1,0 +1,199 @@
+# Script Editor Research — Accurate, Feature-Heavy, Open Source
+
+**Date:** 2026-12-26 · **For:** Tradoor strategy/script editor (also reusable in Green Terminal)
+**Question:** *Research open-source projects for a very accurate working script
+editor with a bunch of features to make coding easier.*
+
+**"Accurate"** here means more than pretty colours: the editor understands
+your code — real completions, go-to-definition, live error squiggles,
+signature help for your platform API, and formatting that never corrupts code.
+
+> **SCOPE — ALGO ONLY (clarified by owner):** this editor exists for
+> **algorithmic trading scripts only** — Python strategies/indicators that
+> load market data, compute signals, backtest, and (paper/live) place
+> orders. It is **not** a general-purpose IDE: no general JS/TS project
+> work, no multi-language dev environment, no Git client, no extension
+> marketplace. Everything below is filtered through that scope:
+> Monaco/CodeMirror (Python) + Pyright/Ruff + a backtest runner are the
+> stack; code-server/Theia/Zed-class full IDEs are out of scope unless a
+> future "pro/desktop" product is wanted. Algo-specific must-haves:
+> platform-API stubs (`ta.*` indicators, `ctx` data/orders) with exact
+> completions · strategy templates · parameter schema (symbol, timeframe,
+> date range, fees/slippage parsed from the script) · Run→Backtest with
+> metrics + equity curve + trade list · version↔backtest pairing ·
+> paper-deploy with kill-switch + logs · schedules/live-loop safeguards
+> (never live by default). See the Algo checklist in §6.
+
+## Short answer
+
+- **Embed in Tradoor web app → [Monaco Editor](https://github.com/microsoft/monaco-editor)
+  (MIT, 47,092★)** — the VS Code editor itself, extracted for the browser.
+  Desktop-grade accuracy out of the box; lazy-load it only on the Editor tab.
+- **Mobile / small inline editors → [CodeMirror 6](https://codemirror.net)
+  (MIT)** — modular, touch-friendly, real parser (Lezer). Monaco officially
+  does **not** support mobile browsers, so don't fight it there.
+- **Brain for the editor (accuracy layer):** LSP servers —
+  [Pyright](https://github.com/microsoft/pyright) (MIT) for Python strategies,
+  [Ruff](https://github.com/astral-sh/ruff) (MIT, 52,187★) for lint+format,
+  TypeScript's built-in worker for JS/TS, [Biome](https://github.com/biomejs/biome)
+  (Apache-2.0) for JS/TS lint/format.
+- **Run button:** [Pyodide](https://github.com/pyodide/pyodide) (MPL-2.0) runs
+  Python *in the browser* for instant snippet/strategy tests;
+  [Piston](https://github.com/engineer-man/piston) (MIT) is a self-hosted
+  sandboxed runner for server-side runs. Never execute user code unsandboxed.
+- **Full VS Code in browser later (optional Pro tier):**
+  [code-server](https://github.com/coder/code-server) (MIT, 80,134★) —
+  heavyweight, one user per process, use Open VSX extensions only.
+
+---
+
+## 1. Verified GitHub snapshot (2026-12-26, GitHub API)
+
+### Embeddable browser editors (put inside Tradoor)
+
+| Project | ★ | Licence | Last push | Verdict |
+|---|---|---|---|---|
+| [microsoft/monaco-editor](https://github.com/microsoft/monaco-editor) | 47,092 | **MIT** | 2026-12-26 | 🏆 VS Code editor core. IntelliSense, minimap, diff, multi-cursor, 40+ languages built in. Heavy (~MBs — lazy-load), desktop-first, **no mobile support** |
+| [codemirror/dev](https://github.com/codemirror/dev) (CodeMirror 6) | 7,786 | **MIT** (npm packages) | 2026-04-15* | 🏆 Modular Lego editor. Lezer real parser, search/lint/fold/completion, collab-ready, mobile-friendly, screen-reader-first. *Dev moved to code.haverbeke.berlin; npm `@codemirror/*` unaffected |
+| [ajaxorg/ace](https://github.com/ajaxorg/ace) | 27,126 | BSD-3 (LICENSE file) | 2026-12-22 | Cloud9's editor, 120+ modes (many stale). Capable but aging UI vs the two above |
+| [codesandbox/sandpack](https://github.com/codesandbox/sandpack) | 6,282 | Apache-2.0 | 2025-04-24 | Live-running React/JS playground component. JS bundling in-browser — niche, not a strategy (Python) editor |
+| codemirror5 (legacy) | 27,162 | MIT | — | Only if you need ancient jQuery-era embeds. Skip for new work |
+
+### Full IDEs (standalone apps or whole browser IDEs — not embeddable parts)
+
+| Project | ★ | Licence | What it is | Fit for Tradoor |
+|---|---|---|---|---|
+| [microsoft/vscode](https://github.com/microsoft/vscode) | 194,706 | MIT core¹ | The full VS Code source | Study/fork reference. The *product* uses a proprietary Microsoft licence + telemetry; marketplace restricted to Microsoft products |
+| [coder/code-server](https://github.com/coder/code-server) | 80,134 | MIT | VS Code (Code-OSS) in browser, single-user | Optional "Pro IDE" mode per user/container. ~500 MB RAM/user, RCE surface — isolate + auth hard. Open VSX extensions only |
+| [gitpod-io/openvscode-server](https://github.com/gitpod-io/openvscode-server) | 6,222 | MIT | Minimal VS Code web server (Gitpod) | Similar; lower-level than code-server, slower release cadence (2026-09) |
+| [eclipse-theia/theia](https://github.com/eclipse-theia/theia) | 21,858 | EPL-2.0 | Framework to *build your own* IDE (web+desktop, Monaco inside) | The serious long-term option if Tradoor becomes a full IDE. Big build effort; EPL file-level copyleft — legal check |
+| [zed-industries/zed](https://github.com/zed-industries/zed) | 97,651 | Apache-2.0² | Native Rust editor: multiplayer, AI assistant, vim, LSP, git, blazing fast | Excellent *desktop app to learn from*, not embeddable in web. ²Check per-crate licences |
+| [lapce/lapce](https://github.com/lapce/lapce) | 39,285 | Apache-2.0 | Rust native editor, LSP plugins | Same: desktop reference, not a web embed |
+| [helix-editor/helix](https://github.com/helix-editor/helix) | 47,435 | MPL-2.0 | Modal terminal editor, built-in LSP | Terminal users only |
+| [neovim/neovim](https://github.com/neovim/neovim) | 104,547 | Apache-2.0 (+ Vim parts) | Terminal editor | Power-user reference/plugins only |
+| [sinelaw/fresh](https://github.com/sinelaw/fresh) | 9,861 | GPL-3.0 | Terminal IDE, TS plugins, LSP | GPL — avoid in a commercial web product |
+| [lite-xl/lite-xl](https://github.com/lite-xl/lite-xl) · [micro](https://github.com/micro-editor/micro) | 6,625 · 30,155 | MIT | Lightweight/terminal editors | Too basic for strategy IDE features |
+
+¹ GitHub reports MIT for `vscode`, but Microsoft's *binary product* ships under
+its own licence and its Marketplace TOS forbids non-Microsoft builds — the
+reason code-server/Theia use **Open VSX**. Never point a fork at Microsoft's
+marketplace. Pylance (Python) is proprietary — use Pyright instead.
+
+### Accuracy layer (LSP / lint / format — the "very accurate" part)
+
+| Tool | ★ | Licence | Job |
+|---|---|---|---|
+| [microsoft/pyright](https://github.com/microsoft/pyright) | 15,794 | MIT (LICENSE.txt) | Python type checking + IntelliSense via LSP: completions, hover types, go-to-def, find-refs, rename, diagnostics. Ship `.pyi` stubs for the Tradoor API so completions know `ta.*`/`strategy.*` exactly |
+| [astral-sh/ruff](https://github.com/astral-sh/ruff) | 52,187 | MIT | Python lint (100s of rules) + formatter, Rust-fast, LSP mode. Format-on-save without corrupting code |
+| [biomejs/biome](https://github.com/biomejs/biome) | 26,556 | Apache-2.0 | JS/TS formatter+linter with LSP — if scripts are JS/TS |
+| TypeScript (built into Monaco) | — | Apache-2.0 | JS/TS IntelliSense with zero setup in Monaco workers |
+| Monaco language client / CM `@codemirror/lsp-client` | — | MIT | Glue: connects editor UI to LSP over WebSocket/worker |
+
+### Run / terminal / AI helpers
+
+| Project | ★ | Licence | Job |
+|---|---|---|---|
+| [pyodide/pyodide](https://github.com/pyodide/pyodide) | 14,996 | MPL-2.0 | **Python in the browser (WASM)**: run strategy snippets instantly, no server round-trip. Limited packages/filesystem — perfect for "Run" on small scripts, backtests stay server-side |
+| [engineer-man/piston](https://github.com/engineer-man/piston) | 2,852 | MIT | Self-hosted sandboxed code-runner API (many languages) for server runs |
+| [judge0/judge0](https://github.com/judge0/judge0) | 4,546 | GPL-3.0 | Sandboxed execution system — GPL, prefer Piston for a commercial product |
+| [xtermjs/xterm.js](https://github.com/xtermjs/xterm.js) | 21,462 | MIT | The terminal half of every web IDE (output/logs REPL pane) |
+| [Aider-AI/aider](https://github.com/Aider-AI/aider) | 50,609 | Apache-2.0 | Terminal AI pair-programming reference (git-aware edits) — a feature to *imitate* in-panel, not embed. (Tabby's GitHub repo showed archived in this snapshot; Zed/Theia ship built-in AI — bring-your-own-model panel is the safe route.) |
+
+---
+
+## 2. Monaco vs CodeMirror 6 (the real decision)
+
+| | **Monaco** | **CodeMirror 6** |
+|---|---|---|
+| Feel | Full VS Code, zero assembly | Compose only what you ship |
+| IntelliSense | Built-in (TS/JS excellent; Python = basic, add Pyright LSP) | Via extensions / LSP client |
+| Size | Heavy — lazy-load on Editor tab only, expect MBs | ~150 KB gz for a basic+1-language setup (measure yours) |
+| Mobile | ❌ Officially unsupported | ✅ Native touch/selection |
+| Workers | Required (TS/JSON/CSS/HTML) — bundler config needed | None |
+| Diff editor | ✅ Built-in (version compare!) | Via merge extension |
+| Collaboration | DIY (Yjs binding exists) | First-party collab examples (Yjs) |
+| Best for Tradoor | **Desktop script editor (main)** | Mobile view/edit + small embedded snippets (course code blocks, strategy params) |
+
+Ace is the fallback only if you need its 120 legacy modes; for a Python/JS
+strategy editor in 2026, Monaco+Pyright or CM6+LSP are the two serious paths.
+
+## 3. Every feature to ship (checklist)
+
+**Editing core:** syntax highlight (Monarch/Lezer) · bracket auto-close +
+pair colourisation · multi-cursor/column select · minimap · line numbers ·
+folding · word wrap · find/replace (regex, in-selection) · undo timeline ·
+tabs + multi-file explorer · fuzzy file switcher + command palette ·
+snippets/templates · vim & emacs keymaps (toggle) · themes + font/zoom
+settings persisted · screen-reader mode · large-file virtualisation.
+
+**Accuracy (LSP):** completion with docs · hover types · signature help ·
+go-to-definition/implementation · find references · rename symbol ·
+diagnostics squiggles + Problems panel · code actions/fixes · format
+on save (Ruff/Biome) · semantic tokens · **platform-API stubs** (`.pyi`
+for Python / `.d.ts` for JS: every `ta.rsi()`, order and indicator call
+completed + type-checked exactly).
+
+**Trading-specific:** strategy templates (MA crossover, RSI, grid…) ·
+insert-indicator wizard · parameter panel derived from script
+schema/comments · **Run/Backtest button with output-to-chart** · version
+history with DiffEditor compare + restore · save-as-course-lesson ·
+publish script to community channel · error explanations in plain words.
+
+**Run & debug:** Pyodide instant-run for snippets · server sandbox
+(Piston) for full backtests · xterm.js console/output pane · breakpoints/
+debug-adapter (Phase 2, DAP) · autosave drafts (local + server) ·
+collaborative editing (Yjs/CRDT, Phase 2) · AI panel: explain error,
+fix, generate strategy from prompt — diff-accept, bring-your-own-model.
+
+## 4. Recommended Tradoor editor stack
+
+```
+Tab "SCRIPT" in Tradoor
+ ├─ Monaco (lazy-loaded, desktop) ── Pyright LSP (WebSocket) ── Ruff format/lint
+ │                                 └─ platform .pyi stubs (ta.*, orders…)
+ ├─ CodeMirror 6 (mobile + inline snippets in courses/chat cards)
+ ├─ Run: Pyodide (instant) → Piston sandbox (full backtest) → output in xterm.js
+ └─ Later/Pro: code-server per-user IDE, Theia if it becomes a real IDE product
+```
+
+Phases: **E1** Monaco+Python basics+Run(Pyodide) · **E2** Pyright+Ruff
+accuracy, templates, versions/diff · **E3** backtest sandbox + output
+console + publish-to-community · **E4** debug, collab, AI panel ·
+**E5 (optional)** full code-server Pro IDE.
+
+## 5. Licence traps
+
+- ✅ MIT/Apache/BSD: Monaco, CodeMirror, Pyright, Ruff, Biome, Piston,
+  xterm.js, code-server, OpenVSCode Server, Zed/Lapce cores (check crates).
+- ⚠️ VS Code *product* ≠ VS Code *source*: no Microsoft Marketplace, no
+  Pylance, no official binary branding/telemetry — use Open VSX + Pyright.
+- ⚠️ Theia EPL-2.0 and Fresh/Judge0 GPL-3.0: copyleft — get legal review
+  before embedding in a closed commercial app.
+- ⚠️ Sandpack/WebContainers-style JS sandboxes: check hosted-service TOS
+  before shipping as your runner; Piston/Pyodide avoid the issue.
+
+## 6. Algo-only checklist (the actual build list)
+
+| # | Feature | Why an algo editor needs it |
+|---|---|---|
+| 1 | Python highlighting + bracket/wrap/find/multi-cursor (Monaco desktop, CodeMirror mobile) | Daily editing comfort |
+| 2 | Pyright IntelliSense against **Tradoor stubs**: `ta.ema/rsi/macd/bb…`, `ctx.close/high/low/volume`, `ctx.buy/sell`, order/position objects | Accuracy: wrong arg types caught before backtest |
+| 3 | Live diagnostics + Problems panel + plain-English error explanations | Beginners fix mistakes fast |
+| 4 | Ruff format-on-save + lint rules (unused imports, undefined names) | Clean, safe code |
+| 5 | Strategy templates: MA-cross, RSI mean-reversion, Bollinger breakout, grid/DCA | Start in seconds, learn API by example |
+| 6 | Parameter schema in code (e.g. `params = {...}` / typed defaults) → auto-built settings form | Symbol/timeframe/lookbacks/fees without touching code |
+| 7 | Backtest settings bar: date range, initial capital, commission %, slippage, walk-forward | Honest results, no lookahead surprises |
+| 8 | **Run Backtest** → equity curve, trades table, Net P&L, profit factor, Sharpe/Sortino, max drawdown, win-rate, time-in-market | The core payoff loop |
+| 9 | Output/log console (xterm.js pane): data load → signals → orders → errors with line numbers | Debug strategies like a pro |
+| 10 | Version history + DiffEditor compare; each version remembers its backtest result | "Which change made it profitable?" answered |
+| 11 | Autosave drafts + named strategies library (My Algos) | Never lose a working strategy |
+| 12 | Deploy: **Paper first** (toggle), Live locked behind explicit confirm + kill-switch + max-loss guard | Safety: algo money mistakes are real |
+| 13 | Live-loop safeguards: schedule/interval, max-position & loss limits, heartbeat/log stream | Bots that run unattended must fail safe |
+| 14 | Publish strategy/course lesson from the editor (community/course link) | Ties into Tradoor courses (§TRADOOR_PLAN Phase 3) |
+| 15 | Pyodide instant-run for tiny snippets (indicator experiments) | Fast feedback without server queue |
+
+*Out of scope for Algo v1: general JS/TS projects, Git UI, debugger/DAP,
+collaborative editing, extension marketplace, code-server/Theia full IDE.*
+
+*Snapshot 2026-12-26 via GitHub API (stars/licence/push dates) + project docs.
+Re-verify before committing money — editors move fast.*

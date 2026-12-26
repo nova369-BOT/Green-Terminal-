@@ -1,0 +1,24 @@
+# Sharkord lab — Phase 0 (evaluate before building on it)
+# Base: Sharkord v0.0.35 (MIT) — https://github.com/Sharkord/sharkord
+# Official run method (README): web/API on 4991, voice/video (mediasoup) on 40000.
+services:
+  sharkord:
+    image: sharkord/sharkord:latest   # TODO: pin the digest after first pull (docker inspect)
+    container_name: sharkord-lab
+    restart: unless-stopped
+    ports:
+      - "4991:4991/tcp"      # web client + API
+      - "40000:40000/tcp"    # voice/video (mediasoup)
+      - "40000:40000/udp"    # voice/video (mediasoup)
+    volumes:
+      - ./data:/home/bun/.config/sharkord
+    environment:
+      # Alpha software: upgrade manually, deliberately — never auto-update a live server.
+      SHARKORD_AUTOUPDATE: "false"
+      SHARKORD_BACKUP_DATABASE: "true"
+      # REQUIRED when this server sits behind NAT/a VPS/domain so browsers
+      # know which public IP to send voice/video to. Set it in .env, e.g.
+      # SHARKORD_WEBRTC_ANNOUNCED_ADDRESS=203.0.113.10
+      SHARKORD_WEBRTC_ANNOUNCED_ADDRESS: "${SHARKORD_WEBRTC_ANNOUNCED_ADDRESS:-}"
+      # Optional SSO (OIDC) — leave off for the lab, enable later:
+      # SHARKORD_OIDC_ENABLED: "false"

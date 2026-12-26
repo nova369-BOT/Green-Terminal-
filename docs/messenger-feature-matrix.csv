@@ -1,0 +1,151 @@
+category,feature,what_it_means,priority,best_existing_source_on_github,notes
+Identity & accounts,Phone OTP login,"Sign up / log in with phone number + SMS/WhatsApp code",MVP,Rocket.Chat / Mattermost / Zulip,Use Twilio/Paystack SMS or WhatsApp OTP; store hashed
+Identity & accounts,Email + password login,Classic email signup with verification link,MVP,All major repos,Require verified email before paid courses
+Identity & accounts,Username / @handle,Unique searchable @name people use to find/tag you,MVP,Telegram TDLib (concept) / Matrix IDs,Matrix format is @user:server.example
+Identity & accounts,Social login,"Continue with Google / Apple / Facebook",MVP,Rocket.Chat / Mattermost / Zulip,Apple required if Google login is offered on iOS
+Identity & accounts,SSO SAML / OIDC / LDAP,Company/university single sign-on,Must-have later,Rocket.Chat (check edition) / Zulip / Mattermost Enterprise,Verify edition gating before promising it
+Identity & accounts,Passkeys + 2FA,WebAuthn passkey and authenticator-app two-factor,MVP,Rocket.Chat / Zulip,Passkeys preferred now
+Identity & accounts,Profile,"Photo, cover, bio, status/about, links, pronouns, job",MVP,All,Course creators also need storefront bio
+Identity & accounts,Verified badge,Manual verification for creators/brands,Later,Telegram concept / Discourse badges (GPL-2),Needs admin review workflow
+Identity & accounts,Multi-device + linked devices,"Phone + web + desktop with QR link, session list, remote revoke",MVP,Signal / WhatsApp concept / Matrix,Signal-style linked devices is complex; Matrix/Rocket do multi-device natively
+Identity & accounts,App lock,"PIN/biometric lock inside the app, hide previews",Must-have later,Rocket.Chat mobile / Signal,Useful on shared phones in Nigeria
+Identity & accounts,Account recovery + key backup,"Keep chatting after phone loss; encrypted backup passphrase",MVP,Element (Matrix) / Signal,E2EE without backup = lost history. Warn users clearly
+Identity & accounts,Export / delete account,Download my data + delete account (GDPR-style),MVP,All (self-hosted),Legal requirement in many markets
+Contacts & discovery,Contact sync / find friends,Upload address book to find people already on app,Must-have later,Signal / WhatsApp concept,Hash numbers; consent + privacy notice needed
+Contacts & discovery,QR code,"My QR to add friends / join groups / open my storefront",MVP,Signal / Telegram concept,Also QR for course payment links
+Contacts & discovery,Search people & communities,"Search by name, @handle, phone, hashtags",MVP,All,Public directory in Telegram has no open-server equivalent
+Contacts & discovery,Invite links,"Link to join a chat/group/channel/course community; expiry + max uses",MVP,All,Essential for course cohorts and classes
+Contacts & discovery,Block / mute / report,"Block user, mute user/group, report message to moderators",MVP,All,Must pair with a real moderation queue
+Messaging core,Text messages,"Plain text with character limit, multiline, links",MVP,All,Server-enforced length and rate limits
+Messaging core,Markdown & formatting,"Bold, italic, strike, code blocks, quotes, lists, tables, LaTeX (Zulip)",MVP,Zulip (best) / Rocket.Chat,Render safely - no raw HTML injection
+Messaging core,Emoji picker + reactions,"React to any message with emoji; custom emoji per community",MVP,All,Signal also has custom reactions
+Messaging core,Stickers + GIFs + animated emoji,"Sticker packs, GIF search, animated emoji/effects",Must-have later,Signal / Telegram concept,Creator sticker packs = monetisation idea
+Messaging core,Threads / topic replies,"Reply in a side thread without spamming main chat; Zulip makes every message a Topic",MVP,Zulip (topics) / Rocket.Chat / Mattermost,Topics are the best anti-chaos model for big groups
+Messaging core,Quote reply,"Reply quoting the original message",MVP,All,
+Messaging core,@mentions including @all/@channel/@here,"Tag a person, or notify everyone / online people",MVP,All,Permission-gate @all to admins/mods in large groups
+Messaging core,#hashtags,"#word becomes clickable; tap to see all messages with that tag",MVP,Telegram concept / Zulip topics,Core of your tagging request - searchable filter
+Messaging core,Message tags & labels,"Colour labels on messages/contacts/chats to organise (personal + shared)",Must-have later,Dispersion/Element tags concept,"Not native everywhere - build as metadata on messages"
+Messaging core,Role tags / flair,"Admin / Mod / Creator / Student badges next to names",MVP,Discord concept / Rocket.Chat roles,Show in member lists and messages
+Messaging core,Polls,"Single/multi-choice polls, quiz mode with correct answer, anonymous/live results",Must-have later,Element / Rocket.Chat apps / BBB in class,Quiz polls double as course checks
+Messaging core,Edit message,"Edit within a time window; show Edited label + edit history for admins",MVP,All,Keep admin audit copy if compliance needed
+Messaging core,Delete message,"Delete for me / for everyone, admin delete, auto-delete rules",MVP,All,
+Messaging core,Forward / share,"Forward to a person/group/channel; forwarded label",MVP,All,Limit forwards to fight spam (WhatsApp-style)
+Messaging core,Pin + star + save,"Pin to chat top, star for me, Saved Messages / Note to Self",MVP,All,
+Messaging core,Copy / download / share externally,"Copy text, download media, share to other apps",MVP,All,
+Messaging core,Typing + online + last seen,"Typing..., online, last seen X ago - each privacy-controllable",MVP,All,Let users hide last seen / read receipts
+Messaging core,Read receipts,"Ticks: sent / delivered / read; per-person read list in groups",MVP,Signal / Rocket.Chat,Signal shows per-person in groups
+Messaging core,Disappearing messages,"Per-chat timer: 30s to weeks; delete for everyone after timer",Must-have later,Signal (best) / WhatsApp / Telegram auto-delete,Decide vs course/legal retention needs
+Messaging core,Scheduled send + reminders,"Write now, send later; remind me about a message",Later,Telegram concept / Mattermost,Snooze/remind is high-value for busy users
+Messaging core,Drafts,"Unsent text saved per chat on each device",MVP,All,
+Messaging core,Voice notes,"Hold-to-talk voice messages, waveform, playback speed, pause/resume, transcribe to text",MVP,Signal / Element / WhatsApp,Transcription needs speech-to-text service
+Messaging core,Audio files,"Send MP3 etc with inline player",MVP,All,
+Messaging core,Photos & videos,"Camera upload + gallery, albums, captions, HD/original toggle, mute video",MVP,All,Auto-compress with original option (WhatsApp model)
+Messaging core,Video notes / instant video,"Hold button for short round video messages (Telegram-style)",Later,Telegram concept,Needs TDLib-grade client work if built custom
+Messaging core,Files & documents,"Any file type, drag-and-drop, resumable chunked upload, size limits, virus scan",MVP,Rocket.Chat / Zulip / Mattermost,Store on S3/MinIO not DB GridFS at scale
+Messaging core,Media inlines & previews,"Image preview, PDF preview, link previews with unfurl",MVP,All,Proxy/scan links server-side
+Messaging core,Location sharing,"Share static location or live location for X minutes",Later,Element mobile / WhatsApp,Privacy warning + expiry mandatory
+Messaging core,Share contact / card,"Send a contact card in chat",Later,WhatsApp / Signal,Useful for referrals to courses/support
+Messaging core,Message info,"Delivered/read time per person, forwarded from, edited history",MVP,Signal,Rocket admin audit variant for workspaces
+Messaging core,Search in chat + global search,"Search text, sender, date, type, #hashtag; jump to message",MVP,Zulip (best search) / Rocket.Chat,Index Postgres/Mongo + Bleve/Elastic at scale
+Groups & channels,1:1 DM,"Private direct chat, optionally E2EE secret chat",MVP,Signal / Element,Rocket E2EE is opt-in per conversation
+Groups & channels,Group DM,"Ad-hoc small group (family/team)",MVP,All,
+Groups & channels,Public / private groups,"Open joinable group vs invite-only hidden group",MVP,All,
+Groups & channels,Channel / broadcast,"One-to-many announcements; subscribers read, admins post, optional comments group",MVP,Telegram concept (no open server) / Rocket.Chat channels,"Closest open equivalent: Rocket.Chat channel + discussion, or Discourse categories"
+Groups & channels,Community / Space / Server,"Container of many channels: Space (Matrix), Team (Mattermost), Workspace (Rocket.Chat)",MVP,Element Spaces / Mattermost / Rocket.Chat,Use one term in your UI and stick to it
+Groups & channels,Sub-channels & categories,Folders/sections of channels inside a community,MVP,Discord concept / Rocket.Chat,Light folders exist in Telegram/Signal too
+Groups & channels,Invite links with controls,"Expiry, max uses, revoke/regenerate, join requests approval",MVP,All,
+Groups & channels,Roles & permissions,"Owner/Admin/Mod/Member/Guest; granular: post, react, upload, pin, invite, @all",MVP,Rocket.Chat / Mattermost / Zulip streams,Write the matrix down before building
+Groups & channels,Admin tools,"Kick, ban, mute/timeout, warn, remove messages, slow mode, lock channel announcements-only",MVP,All,Rocket/Mattermost/Zulip all have most; ban lists needed
+Groups & channels,Welcome + rules,"Welcome message/photo/video, channel rules pinned, onboarding checklist",Must-have later,Discourse / Rocket.Chat,Great for paid course communities
+Groups & channels,Member list & search,"Search 200k members, filter by role/online",MVP,Telegram groups reach 200k; open servers vary widely,Test your stack at your real target size
+Groups & channels,Audit log,"Who did what: edits, deletes, kicks, permission changes",Must-have later,Rocket.Chat (EE partly) / Mattermost Enterprise,Check edition gating
+Groups & channels,Retention policy,"Auto-delete messages/files after X days per channel",Must-have later,Mattermost Enterprise / Rocket.Chat,"Conflicts with disappearing + course records - make admin choice"
+Calls,1:1 voice call,"Voice call with mute, speaker, Bluetooth, wired headset",MVP,LiveKit / Jitsi / Element Call / Signal,In-app UI you build on LiveKit SDKs
+Calls,1:1 video call,"Camera switch, flip, PiP/minimise, virtual background/blur, low-data mode",MVP,LiveKit / Jitsi,Background effects cost battery - make optional
+Calls,Group voice/video call,"Add people mid-call, invite link to running call, grid/speaker view",MVP,LiveKit SFU / Jitsi SFU / Element Call (MatrixRTC),SFU needed beyond ~4 people; P2P mesh melts phones
+Calls,Screen sharing,"Share screen or single window/tab",MVP,Jitsi / LiveKit / BBB,LiveKit screen track via SDK
+Calls,Call controls,"Mute/unmute, camera, hand raise, reactions, chat during call, captions",MVP,Jitsi / BBB templates,Live captions = transcription service add-on
+Calls,Call quality controls,"Adaptive bitrate, simulcast, bandwidth selector, audio-only mode",MVP,LiveKit (Dynacast/simulcast),TURN (coturn) needed for strict NATs
+Calls,Call history + missed calls,"Recent calls list, missed-call badges",MVP,Rocket.Chat / Signal,CallKit/PushKit for iOS incoming call screen
+Calls,Recording,"Record call/meeting to file/storage with consent banner",Must-have later,LiveKit Egress / Jitsi Jibri / BBB built-in,Get consent; store recording link in chat
+Calls,SIP / PSTN dial-in,"Join by ordinary phone number",Later,LiveKit SIP / Jitsi Jigasi,Paid telephony - only if customers ask
+Meetings & classes,Scheduled meeting,"Calendar invite, recurring, reminder, meeting link + passcode",Must-have later,Jitsi (links) + your calendar module,Send invite into the chat/channel
+Meetings & classes,Lobby / waiting room,"Host admits guests; guest names; lock meeting",MVP,Jitsi lobby / BBB,Important for paid classes
+Meetings & classes,Breakout rooms,"Split class into small rooms, timer, broadcast message, return",Must-have later,BBB (best) / Jitsi basic,BBB is purpose-built for teaching
+Meetings & classes,Whiteboard + shared notes,"Multi-user drawing/annotations, collaborative notes pad",Must-have later,BBB whiteboard + shared notes,Excalidraw embed is a shortcut
+Meetings & classes,Slides / presentation,"Upload slides, convert, present, laser/annotation",Must-have later,BBB,PDF slide sync is the easy path
+Meetings & classes,In-class polls & Q&A,"Live polls, question queue upvoted, answered flag",Later,BBB polls / Element polls,Reuse your chat polls engine
+Meetings & classes,Attendance,"Who joined, join/leave times, exported register",Must-have later,BBB / LiveKit webhooks,Log via webhook events
+Meetings & classes,Live streaming,"Stream meeting/class to YouTube/Facebook/RTMP; live chat overlay",Later,Jitsi RTMP / LiveKit Ingress+Outgress / Owncast,Owncast (MIT) is standalone streaming+chat
+Meetings & classes,Webinar mode,"Speakers on stage, audience watches, Q&A, raise hand to speak",Later,Jitsi / LiveKit,Cap publishers for scale
+Stories & social,Stories / Status,"24h photo/video/text status, close-friends/custom audience, viewers list, replies, reactions",Must-have later,WhatsApp Status / Telegram Stories / Signal stories,None of the open team-chat servers do stories natively - custom build
+Stories & social,Highlights / archive,"Permanent story highlights on profile",Later,Instagram concept,Cheap to add on your storage
+Stories & social,Profile posts / feed (optional),"Public posts feed like Mastodon/Discourse",Later,Mastodon (AGPL) / Discourse (GPL),Probably out of scope for messenger MVP - skip unless community-first
+Files & media infra,Chunked/resumable uploads,"Big video uploads survive drops (tus protocol)",MVP,tus / Rocket.Chat / S3 multipart,Essential for course videos from Nigeria networks
+Files & media infra,Transcoding pipeline,"Video to HLS/DASH adaptive streams, thumbnails, posters, waveform",MVP,ffmpeg workers / PeerTube model,Signed URLs to stop piracy of paid lessons
+Files & media infra,Media gallery per chat,"All photos/videos/files/links tabs per conversation",MVP,All major clients,
+Files & media infra,Image editor,"Crop, filter, draw, text, redact/blur before sending",Later,Signal (best mobile editor),Telegram-like editor if custom client
+Files & media infra,View-once media,"Photo/video/video-note seen once then deleted",Later,Signal / WhatsApp,Screenshot still possible - say so honestly
+Files & media infra,Virus scan + safety,"Scan uploads, block executables, content limits",MVP,ClamAV + your rules,Detonate/link proxy for links
+Files & media infra,Storage quotas,"Per-user/community quota, paid extra storage tiers",Must-have later,Rocket.Chat/S3 admin,Course videos eat quota fast - budget it
+Bots & integrations,Bots framework,"Bot accounts, commands, inline buttons (bots that sell/support in chat)",MVP,Rocket.Chat Apps Engine / Mattermost plugins / Zulip API,Telegram bots are the gold standard but server closed
+Bots & integrations,Webhooks + REST API,"Events out, actions in; API keys for developers",MVP,All,Document + rate-limit
+Bots & integrations,Mini apps / games inside chat,"Web-app panels inside a chat (Telegram Mini Apps concept)",Later,Telegram concept (client-only),Custom WebView panel - security review needed
+Bots & integrations,Bridges & federation,"Talk to Matrix/XMPP/other servers; bridge WhatsApp/Telegram/Slack/Discord",Later,Rocket.Chat Matrix/XMPP / Element / mautrix bridges,Huge ops + abuse surface; second-year feature
+Bots & integrations,Omnichannel inbox,"Website livechat + WhatsApp/Telegram/email/SMS into one agent inbox",Must-have later,Rocket.Chat Omnichannel (unique),This is Rocket.Chat's killer feature vs others
+Bots & integrations,Integrations marketplace,"Prebuilt apps: GitHub, payment alerts, forms, CRM",Later,Rocket.Chat Marketplace / Mattermost integrations,Start with 5 integrations you will actually use
+Selling courses,Creator storefront,"Creator profile page: courses, about, socials, reviews, follow button",MVP,Build module / Medusa storefront,Looks like a shop inside your messenger
+Selling courses,Course creation studio,"Sections > lessons: video, PDF, text, audio, external link; reorder, preview",MVP,OpenEdX Studio (concept) / build lite,OpenEdX is heavy - build lite first
+Selling courses,Free preview / trailer,"Public preview lesson + trailer video before buying",MVP,OpenEdX / Teachable concept,Main conversion tool
+Selling courses,Pricing models,"One-time, subscription, rental/expiry, cohort, bundle, free lead magnet",MVP,Medusa / Saleor commerce concepts,Medusa MIT core; Saleor BSD-3
+Selling courses,Payments (NG-first),"Paystack/Flutterwave cards+transfers+USSD, Stripe/PayPal Intl, mobile money",MVP,Medusa + Paystack/Flutterwave plugins,Verify processor rules for digital goods; keep receipts/refs
+Selling courses,Cart + checkout,"Cart, guest checkout, Apple/Google Pay, order email + in-app receipt",MVP,Medusa / Saleor,Instant access after webhook confirms payment - never trust client
+Selling courses,Coupons & discounts,"Codes, %/fixed, expiry, per-user limits, launch discounts",MVP,Medusa promotions,
+Selling courses,Affiliates & referrals,"Referral links, commission %, payout reports, fraud checks",Later,Build on orders ledger,Nigeria creator economy runs on referrals
+Selling courses,Instructor payouts + split,"Platform fee %, creator earnings dashboard, payout bank transfer",Must-have later,Medusa + custom ledger / Paystack Subscriptions,Keep double-entry ledger; avoid wallet licence issues - use licensed PSP
+Selling courses,Enrolment & access control,"Buy once -> lifetime/enrolled period access; signed lesson URLs; device/seek limits",MVP,Own entitlement service,Entitlement check on every lesson fetch
+Selling courses,Drip & prerequisites,"Lesson unlocks by date or after previous lesson/quiz pass",Must-have later,OpenEdX concept (build lite),Cohort courses need drip
+Selling courses,Live classes for a course,"Scheduled BBB/Jitsi/LiveKit session, recording becomes a lesson",Must-have later,BBB (classroom) / Jitsi / LiveKit,BBB whiteboard/polls/breakouts fit teaching best
+Selling courses,Quizzes & assignments,"MCQ/short answer, file submission, instructor grading + feedback",Must-have later,OpenEdX concept (build lite),Start MCQ auto-graded only
+Selling courses,Progress tracking,"% complete, resume where you left, watched-to-end tracking server-side",MVP,OpenEdX concept,Track via player heartbeats not client trust
+Selling courses,Certificates,"Completion certificate page/PDF/QR-verifiable link, share to LinkedIn",Later,OpenEdX certificates (heavy),Lite PDF + verify URL is enough for MVP
+Selling courses,Course community (auto group),"Buying auto-joins a private cohort group/channel in messenger; expiry removes",MVP,Rocket.Chat/Matrix groups per course,This is your unfair advantage: messenger + course in one app
+Selling courses,Ratings & reviews,"Star rating, written review after progress threshold, creator reply",Must-have later,Build module,Moderate fake reviews
+Selling courses,Anti-piracy,"Signed expiring URLs, watermark (email overlay), no-direct-download, takedown workflow",MVP,Stream signing / PeerTube ideas,Nothing stops screen recording fully - set expectations
+Selling courses,Wishlist + recommendations,"Save for later, similar courses, continue-learning row",Later,Medusa concepts,
+Selling courses,Instructor analytics,"Sales, conversion, watch time, drop-off per lesson, refunds",Must-have later,Build dashboards on orders+events,Privacy-respecting aggregates
+Selling courses,Refunds & support,"Refund window policy, chargeback handling, support chat tied to order",MVP,PSP dashboards + your policy,Put policy in checkout text
+Selling courses,Taxes & invoices,"VAT/GST where applicable, invoice PDF, receipts",Later,Medusa tax modules concept,Get accountant for NG/international sales tax
+Notifications,Push notifications,"FCM (Android), APNs (iOS), Web Push; rich payloads, call invites",MVP,Rocket.Chat/Zulip push gateways,Self-hosted push needs FCM/APNS keys per app
+Notifications,Per-chat controls,"Mute, mention-only, mute calls, scheduled DND / quiet hours",MVP,All,
+Notifications,Mentions/activity centre,"One inbox for mentions, replies, reactions, call history",MVP,Signal/Element concept,
+Notifications,Email digests,"Missed messages summary email, receipts, class reminders",Must-have later,Rocket.Chat caught-up emails,
+Security & privacy,E2EE messages,"End-to-end encryption: only devices read it; server stores ciphertext",MVP-decide,Signal Protocol / Matrix Olm-Megolm / Rocket opt-in,Decision needed day 1: default-on vs opt-in affects search/backup/legal export
+Security & privacy,E2EE calls,"Encrypted voice/video incl group (SFU with insertable streams / MatrixRTC)",Must-have later,Element Call / Jitsi insertable streams / LiveKit E2EE,LiveKit E2EE possible; BBB is not E2EE
+Security & privacy,Device verification,"Safety number/QR verify a contact's devices; warn on key change",Must-have later,Signal / Matrix cross-signing,Complex UX - teach it simply
+Security & privacy,Metadata honesty,"Server still sees phone/IP/timing/group membership - tell users the truth",MVP,All,No open messenger hides all metadata
+Security & privacy,Privacy settings,"Who sees last seen, photo, status, online; who can add me to groups/call me/message me",MVP,Signal/WhatsApp model,Unknown-sender message requests folder
+Security & privacy,Report/moderate/abuse,"Report user/message, moderator queue, ban + ban-evasion, spam filters",MVP,All + your tooling,Staffing is a cost - budget for it
+Security & privacy,Audit & compliance export,"Admin audit log, compliance export, legal hold, retention jobs",Later,Rocket EE / Mattermost Enterprise (paid),If server reads plaintext you also carry legal exposure
+Security & privacy,Encryption at rest + TLS,"DB/disk encryption, TLS everywhere, secrets in vault, backups encrypted",MVP,Ops standard,Non-negotiable before real users
+Search & productivity,Saved messages / notes,"Note to Self / Saved chat",MVP,All,Sell it as your cloud notepad
+Productivity,Reminders & starred searches,"Remind me about a message later; saved searches",Later,Telegram concept / All pins-stars,
+Productivity,Tasks & checklists,"To-do list inside a chat/group (Signal/WhatsApp tasks exist in business apps)",Later,Build module / Rocket apps,Simple checklist message type first
+Productivity,Collaborative docs / canvas,"Shared doc/canvas in channel",Later,BBB shared notes concept / Rocket apps,
+Productivity,Calendar integration,"Meeting scheduler in chat, calendar reminders",Later,Jitsi link + Caldav concept,Show meeting card in chat instead
+Platform & ops,Clients,"Web (PWA), iOS, Android, Windows, macOS, Linux",MVP,Rocket.Chat has all / Element has all / Zulip has all,Pick base with clients already built
+Platform & ops,Offline mode & sync,"Queue sends offline, sync history across devices, conflict handling",MVP,Matrix sync model is strongest here,Design sync before adding features
+Platform & ops,Low-bandwidth mode,"Compress media, audio-only calls, data saver defaults for expensive data",Must-have later,Signal/WhatsApp lessons,Important for NG users - default media auto-download OFF on mobile data
+Platform & ops,Languages i18n,"Multi-language UI, RTL, date/number formats",Must-have later,All major repos i18n,Start EN + add your market languages
+Platform & ops,Themes & wallpaper,"Light/dark, custom chat wallpaper/bubbles, font size",Later,Telegram concept / Rocket themes,Dark mode is MVP; wallpaper later
+Platform & ops,Accessibility,"Screen reader labels, captions, keyboard nav, contrast",MVP,Rocket.Chat claims WCAG 2.1 AA,Test with real users not just checklists
+Platform & ops,Admin panel,"Users, roles, channels, storage, announcements, feature flags, bans",MVP,All bases have admin panels,
+Platform & ops,Analytics (privacy-first),"DAU/WAU, retention, call quality, storage growth - no message content reading",MVP,Self-hosted metrics (Prometheus),If E2EE your analytics must be metadata-only
+Platform & ops,Import / migration,"Import Slack/WhatsApp/Telegram exports; move users in",Must-have later,Rocket/Zulip/Mattermost Slack importers,Course-platform migration is custom
+Platform & ops,Scaling & infra,"Postgres/Mongo, Redis, S3, CDN, TURN coturn, SFU cluster, backups, monitoring",MVP,Deployment guides per stack,File/video storage target: 3-5x your message DB size
+Extras (nice to have),Events in groups,"Create event, RSVP, reminders in group chat",Later,Discord/WhatsApp communities concept,Live classes already need events - reuse it
+Extras (nice to have),Games & music sharing,"In-chat games, share a song/video link with preview",Later,Telegram concept,
+Extras (nice to have),AI features,"Summarise chat, translate, voice-note transcript, smart reply, AI support bot",Later,Rocket governed AI (EE) / bring your own model,Needs content-access policy if E2EE
+Extras (nice to have),Tips / stars / paid memberships,"Paid channel/group subscription, tips to creators, app currency",Later,Telegram concept / Discord server subs,Payments regulation risk - use licensed PSP only
+Extras (nice to have),Location-based discovery,"Nearby people/groups",Later,Telegram Nearby concept,High safety risk - likely skip
+Extras (nice to have),Username storefronts / links page,"@creator link-in-bio page selling courses+socials",Must-have later,Build simple page,Cheap creator acquisition channel

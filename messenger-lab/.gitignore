@@ -1,0 +1,4 @@
+# Local lab runtime state — never commit server data, secrets or uploads
+sharkord/data/
+sharkord/.env
+*.log
