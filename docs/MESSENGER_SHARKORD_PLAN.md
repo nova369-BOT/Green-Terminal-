@@ -44,6 +44,38 @@ Docker container, SQLite + local files — the whole server is yours to run.**
 | **4 — Depth** | Plugin-SDK extras first (soundboard/music exist upstream as examples): events/RSVP, scheduled messages, voice-note transcription, AI summaries (opt-in, privacy-labelled), paid member roles tied to Phase-3 entitlements | Second community/creator onboarded without hand-holding |
 | **5 — Re-evaluate scale** | If alpha bugs/member growth hurt: options are (a) fund/track upstream fixes, (b) migrate community to Rocket.Chat (MIT core) reusing the same Courses service. Courses service is deliberately base-agnostic so this stays possible | Decision recorded with load/bug data, not vibes |
 
+## Reality check: posting videos & selling courses (verified in Sharkord code, 2026-12-26)
+
+**Posting videos — YES, two ways:**
+- *Upload a video file* into a text channel: renders as a file card
+  (name/size), click opens the file (signed URL, default 1-hour TTL,
+  adjustable 30 min–7 days). Admin-set limits: max file size (system
+  range 1 MB–2 GB), total storage quota (default 100 GB), per-user quota
+  (incl. per-role overrides), files-per-message (default 10, max 20).
+  Files are stored as uploaded — **no HLS transcoding/adaptive streaming**,
+  so big videos are heavy on slow connections.
+- *Paste a video link* (e.g. YouTube): plays **inline in the message**
+  via an embedded player with controls (YouTube gets a thumbnail →
+  click-to-play embed).
+
+**Selling courses — NOT built in.** No shop, checkout, payments,
+subscriptions, entitlements or LMS (lessons/progress/quizzes/certificates)
+in core, and no commerce/course plugin in the Sharkord org. What exists
+to build it on:
+
+- Private categories/channels + roles with per-channel permissions →
+  only buyers can see the course area.
+- Invites with usage limits + **automatic role assignment** → manual
+  v1: take payment outside (Paystack link/transfer), send a one-time
+  invite, buyer lands in the private course channels.
+- Signed, expiring file URLs → limits link sharing (not DRM: a member
+  can still download/screen-record — set expectations accordingly).
+- Voice channels with camera/screen-share → live lessons in the course room.
+- Plugin SDK (server + client) → Phase-3 automation: payment webhook
+  (Paystack/Flutterwave/Stripe) verifies → plugin grants role/invite →
+  lesson videos served from signed HLS hosting (S3/MinIO + CDN), linked
+  or embedded in the course channels.
+
 ## Architecture target
 
 ```
