@@ -15613,6 +15613,12 @@ function setupRail() {
     // re-shows flow, so this never hides a G-Flow the user just opened.
     const ofSection = $("orderflow");
     if (ofSection) ofSection.classList.add("hidden");
+    // COMMUNITY rides the same central sweep: every rail handler routes
+    // through setActive first, so hiding #community here means no other
+    // tab can ever leak it (and its frame stays mounted underneath,
+    // warm, exactly like G-Flow's).
+    const communitySection = $("community");
+    if (communitySection) communitySection.classList.add("hidden");
     stopOrderFlowHost();
     refreshInstrumentBarSoon();
   };
@@ -15820,6 +15826,83 @@ function setupRail() {
     closeBacktestPages();
     $("research").classList.remove("hidden");
     rsShowView("articles");
+  };
+  // COMMUNITY: Sharkord (MIT, self-hosted chat/voice/video) embedded in
+  // place, same pattern as G-FLOW: mount the frame ONCE after the engine
+  // proves the server answers (/api/community/status), keep it mounted
+  // while hidden (warm Sharkord session), and show an honest offline
+  // panel — never a fake/demo substitute — when nothing answers. The
+  // engine owns the URL (SHARKORD_URL env, default the local lab port);
+  // sub-view clicks never target this tab, so setActive's sweep plus the
+  // explicit unhide below cannot strand it on screen.
+  const communityState = { url: "", mounted: false, bound: false };
+  const communityProbe = async (forceReload) => {
+    const statusEl = $("community-status"), urlEl = $("community-url");
+    const off = $("community-offline"), detail = $("community-offline-detail");
+    const frame = $("community-frame");
+    if (!statusEl || !frame) return;
+    statusEl.textContent = "CHECKING";
+    statusEl.className = "of-v warn";
+    let data = null;
+    try {
+      const r = await fetch("/api/community/status");
+      data = await r.json();
+    } catch (e) { data = null; }
+    const url = (data && data.url) || "http://127.0.0.1:4991";
+    communityState.url = url;
+    if (urlEl) urlEl.textContent = url;
+    if (data && data.reachable) {
+      statusEl.textContent = "CONNECTED";
+      statusEl.className = "of-v on";
+      if (off) off.classList.add("hidden");
+      if (!communityState.mounted || forceReload) {
+        frame.src = url;
+        communityState.mounted = true;
+      }
+    } else {
+      statusEl.textContent = "NOT CONNECTED";
+      statusEl.className = "of-v off";
+      frame.removeAttribute("src");
+      communityState.mounted = false;
+      if (detail) detail.textContent =
+        "No community server answered at " + url + ".\n" +
+        "Start Sharkord from the repo root:  docker compose --profile community up -d\n" +
+        "or the standalone lab:  cd messenger-lab/sharkord && docker compose up -d\n" +
+        "then press Reload. Voice/video also need port 40000 (TCP+UDP) reachable.";
+      if (off) off.classList.remove("hidden");
+    }
+  };
+  const communityBindBar = () => {
+    if (communityState.bound) return;
+    communityState.bound = true;
+    const reload = $("community-reload"), open = $("community-open");
+    if (reload) reload.onclick = () => communityProbe(true);
+    if (open) open.onclick = () => window.open(
+      communityState.url || "http://127.0.0.1:4991", "_blank", "noopener");
+  };
+  $("rail-community").onclick = () => {
+    setActive("rail-community");
+    setTitle("Community");
+    setSidebar(false);
+    renderSubrail(null);
+    $("optpage").classList.add("hidden");
+    $("scrpage").classList.add("hidden");
+    $("news").classList.add("hidden");
+    $("charts").classList.add("hidden");
+    $("backtest").classList.add("hidden");
+    $("mydata").classList.add("hidden");
+    $("econcal").classList.add("hidden");
+    $("dataviz").classList.add("hidden");
+    $("nbpage").classList.add("hidden");
+    $("mlpage").classList.add("hidden");
+    $("pyide").classList.add("hidden");
+    $("lse-connect").classList.add("hidden");
+    $("research").classList.add("hidden");
+    $("guide").classList.add("hidden");
+    closeBacktestPages();
+    communityBindBar();
+    $("community").classList.remove("hidden");
+    communityProbe(false);
   };
   // TERMINAL WALKTHROUGH: the built-in user guide, a reading page
   // like RESEARCH. No sub-views (the contents column is the navigation),

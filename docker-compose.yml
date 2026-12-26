@@ -33,6 +33,10 @@ services:
       PYTHONUNBUFFERED: "1"
       # Code is mounted read-only (see volumes): never write .pyc into it.
       PYTHONDONTWRITEBYTECODE: "1"
+      # COMMUNITY tab (Sharkord): browser-facing URL the iframe loads, and
+      # the in-network URL the engine probes for /api/community/status.
+      SHARKORD_URL: "http://127.0.0.1:4991"
+      SHARKORD_PROBE_URL: "http://sharkord:4991"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7787/api/health"]
       interval: 15s
@@ -50,5 +54,29 @@ services:
       # dependencies change.
       - ./:/app:ro
 
+  # COMMUNITY: Sharkord (MIT) chat/voice/video for the GT Community tab.
+  # Optional — NOT started by a plain `docker compose up`. Enable with:
+  #   docker compose --profile community up -d
+  # then open http://127.0.0.1:7787/ (GT) -> COMMUNITY. First launch prints
+  # a one-time OWNER TOKEN in `docker compose logs sharkord` — save it.
+  sharkord:
+    image: sharkord/sharkord:latest   # pin digest after first pull
+    container_name: sharkord
+    profiles: ["community"]
+    ports:
+      - "4991:4991/tcp"      # web client + API (browser reaches this on the host)
+      - "40000:40000/tcp"    # voice/video (mediasoup)
+      - "40000:40000/udp"    # voice/video (mediasoup)
+    environment:
+      SHARKORD_AUTOUPDATE: "false"       # alpha: upgrade deliberately
+      SHARKORD_BACKUP_DATABASE: "true"
+      # Voice on a public VPS needs your public IP here, e.g.
+      # SHARKORD_WEBRTC_ANNOUNCED_ADDRESS=203.0.113.10 (set in shell/.env)
+      SHARKORD_WEBRTC_ANNOUNCED_ADDRESS: "${SHARKORD_WEBRTC_ANNOUNCED_ADDRESS:-}"
+    volumes:
+      - sharkord-data:/home/bun/.config/sharkord
+    restart: unless-stopped
+
 volumes:
   gt-config:
+  sharkord-data:

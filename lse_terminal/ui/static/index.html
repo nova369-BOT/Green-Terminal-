@@ -63,6 +63,7 @@ document.documentElement.setAttribute("data-theme",
       <button id="rail-econ" class="rail-btn" title="Economic"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="12" rx="1"/><path d="M2.5 7h13M6 2v3M12 2v3"/></svg><span>ECONOMIC</span></button>
       <button id="rail-workspace" class="rail-btn" title="Workspace"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="5" width="13" height="10" rx="1.5"/><path d="M6.5 5V4a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 11.5 4v1M2.5 9h13"/></svg><span>WORKSPACE</span></button>
       <button id="rail-research" class="rail-btn" title="Research"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3.5A1.5 1.5 0 0 1 4.5 2H15v11H4.5A1.5 1.5 0 0 0 3 14.5z"/><path d="M3 14.5A1.5 1.5 0 0 1 4.5 13H15v3H4.5A1.5 1.5 0 0 1 3 14.5z"/></svg><span>RESEARCH</span></button>
+      <button id="rail-community" class="rail-btn" title="Community (Sharkord chat, voice and video)"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 3.5h13v8h-8l-3 3v-3h-2z"/><path d="M5.5 6.5h7M5.5 9h4.5"/></svg><span>COMMUNITY</span></button>
       <!-- Rail-bottom settings cluster: MY DATA + TERMINAL WALKTHROUGH.
            Same ids + .rail-btn class as when they lived top-right, so the
            boot bindings, .click() proxies, setActive and the hosted-mode
@@ -720,6 +721,31 @@ def my_ind(df, length=20):
     <!-- Host rect only: the engine iframe lives once in #of-portal (end of
          body) and is positioned over this stage whenever the page is open. -->
     <div id="of-stage"></div>
+  </section>
+  <!-- COMMUNITY: Sharkord (MIT, self-hosted) embedded in place. The frame
+       mounts ONCE after /api/community/status proves the server answers,
+       and stays mounted while hidden (warm login/voice session), exactly
+       like #of-frame. No server reachable -> honest offline panel, never
+       a demo substitute. The URL is engine-configured (SHARKORD_URL). -->
+  <section id="community" class="hidden" aria-label="Community">
+    <div id="community-bar">
+      <span class="of-k">COMMUNITY</span>
+      <span class="of-sep"></span>
+      <span class="of-k">SERVER</span><span id="community-status" class="of-v off">NOT CONNECTED</span>
+      <span id="community-url" class="of-v"></span>
+      <span class="of-flex"></span>
+      <button type="button" class="of-link" id="community-reload" title="Reconnect / reload the community server">Reload</button>
+      <button type="button" class="of-link" id="community-open" title="Open the community server in a new tab">Open in new tab</button>
+    </div>
+    <div id="community-offline" class="hidden" role="status">
+      <div id="community-offline-title">COMMUNITY SERVER NOT REACHABLE</div>
+      <div id="community-offline-detail"></div>
+    </div>
+    <div id="community-stage">
+      <iframe id="community-frame" title="Community"
+              allow="microphone; camera; display-capture; fullscreen; autoplay"
+              allowfullscreen></iframe>
+    </div>
   </section>
   <!-- Host for the ported manual backtester (mounted on demand). -->
   <section id="manual-backtest" class="hidden"></section>

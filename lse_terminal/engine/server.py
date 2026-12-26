@@ -13,6 +13,8 @@ import sqlite3
 import sys
 import types
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import pandas as pd
@@ -826,6 +828,37 @@ def create_app() -> FastAPI:
             ui_version = 0
         return {"ok": True, "version": __version__, "ui_version": ui_version,
                 "dev": os.environ.get("LSE_TERMINAL_DEV") == "1"}
+
+    @app.get("/api/community/status")
+    def community_status():
+        # COMMUNITY tab -> Sharkord (MIT, self-hosted chat/voice/video).
+        # The shell must never claim LIVE for a dead socket (app doctrine),
+        # so reachability is proven HERE, server-side: the browser cannot
+        # probe a cross-origin Sharkord without CORS, and a 127.0.0.1
+        # probe from a hosted deployment would lie. Two envs:
+        #   SHARKORD_URL         browser-facing URL the iframe loads
+        #                        (default http://127.0.0.1:4991, the lab)
+        #   SHARKORD_PROBE_URL   optional internal URL for this probe
+        #                        (compose network: http://sharkord:4991);
+        #                        defaults to SHARKORD_URL.
+        # Any HTTP answer (even 404) means a server is listening there;
+        # connection failures mean NOT CONNECTED and the shell says so.
+        url = (os.environ.get("SHARKORD_URL") or "http://127.0.0.1:4991").strip().rstrip("/")
+        probe = (os.environ.get("SHARKORD_PROBE_URL") or url).strip().rstrip("/")
+        if not (probe.startswith("http://") or probe.startswith("https://")):
+            return {"url": url, "reachable": False, "status": None,
+                    "error": "invalid SHARKORD_URL (want http/https)"}
+        req = urllib.request.Request(probe + "/", headers={"User-Agent": "lse-terminal/community-status"})
+        try:
+            with urllib.request.urlopen(req, timeout=2) as resp:
+                status = getattr(resp, "status", 200)
+            return {"url": url, "reachable": True, "status": status, "error": None}
+        except urllib.error.HTTPError as e:
+            # Something answered HTTP — the server is up, whatever it said.
+            return {"url": url, "reachable": True, "status": e.code, "error": None}
+        except Exception as e:  # URLError, timeout, DNS — all mean "not there"
+            return {"url": url, "reachable": False, "status": None,
+                    "error": type(e).__name__}
 
     @app.get("/api/edgedepth/status")
     def edgedepth_status(timeout: float = 0.35):

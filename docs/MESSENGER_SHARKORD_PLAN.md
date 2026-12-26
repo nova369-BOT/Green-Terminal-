@@ -110,6 +110,29 @@ Courses service (separate, ours): Medusa + Postgres + Paystack/Flutterwave/Strip
 Plugins (Sharkord plugin SDK) for extras — keep core edits minimal
 ```
 
+## Green Terminal integration — Phase 0.5 done (2026-12-26)
+
+Sharkord is now wired into the trading platform itself (not just the lab):
+
+- **COMMUNITY rail tab** in the GT shell (`index.html`/`app.js`/`style.css`):
+  embeds Sharkord in `#community-frame` following the G-FLOW pattern — the
+  frame mounts once, stays warm while hidden, and `setActive()` sweeps it
+  away centrally on every other tab. Voice/screen-share delegation via the
+  iframe `allow` attribute.
+- **Honest status:** `GET /api/community/status` (`engine/server.py`) probes
+  the Sharkord server server-side (`SHARKORD_URL`, default
+  `http://127.0.0.1:4991`; optional `SHARKORD_PROBE_URL` for in-network
+  probes). Unreachable → the tab shows NOT CONNECTED + start instructions,
+  never a fake/demo chat.
+- **Deployment:** root `docker-compose.yml` gained an optional `sharkord`
+  service (`--profile community`, ports 4991 + 40000 tcp/udp, named data
+  volume) — a plain `docker compose up` is unchanged.
+- **Verified:** `tests/test_community_status.py` (4 tests) +
+  `tests/test_api.py` (31 tests) pass; served page contains the tab;
+  endpoint returns `reachable: false` with no Sharkord running (honest).
+  Still to prove on a real machine: Sharkord itself rendering/voice inside
+  the tab (this sandbox cannot fetch its mediasoup binary).
+
 ## Immediate next actions
 
 1. Run the lab (`messenger-lab/sharkord/README.md`) on your laptop or a small
