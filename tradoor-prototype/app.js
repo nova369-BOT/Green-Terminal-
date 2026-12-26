@@ -341,6 +341,7 @@ function seededRand(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 
 async function runBacktest(btn) {
   const code = algoCode.value;
   const logEl = $("#algo-log");
+  $$(".toolbox-tab").forEach((x) => x.classList.toggle("active", x.dataset.toolbox === "journal"));
   logEl.textContent = "— backtest run (prototype simulation) —";
   if (!code.includes("def main")) {
     algoLog("Strategy needs a main(ctx) function — add one, then run again.", true);
@@ -403,9 +404,68 @@ async function runBacktest(btn) {
 $("#algo-run").addEventListener("click", (e) => runBacktest(e.currentTarget));
 $("#algo-run-top").addEventListener("click", (e) => runBacktest(e.currentTarget));
 
+/* ---------- MT5-style shell: Market Watch, chart, Toolbox (prototype) ---------- */
+const MW_BASE = { BTCUSDT: 97420, ETHUSDT: 3412, XAUUSD: 2915.4, EURUSD: 1.0842 };
+function drawMt5Chart() {
+  const cv = $("#mt5-chart"); if (!cv) return;
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const sym = ($("#p-symbol").value || "BTCUSDT").trim();
+  const r = seededRand(hashCode("mt5-chart" + sym));
+  let v = MW_BASE[sym] || 100;
+  const candles = [];
+  for (let i = 0; i < 42; i++) {
+    const o = v; const drift = (r() - 0.48) * v * 0.004;
+    const c = o + drift;
+    candles.push({ o, c, h: Math.max(o, c) + r() * v * 0.0012, l: Math.min(o, c) - r() * v * 0.0012 });
+    v = c;
+  }
+  const lo = Math.min(...candles.map((x) => x.l)), hi = Math.max(...candles.map((x) => x.h));
+  const y = (val) => H - ((val - lo) / (hi - lo || 1)) * (H - 24) - 12;
+  g.fillStyle = "#0a0f0c"; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "#1f2937"; g.lineWidth = 1;
+  for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, (H / 4) * i); g.lineTo(W, (H / 4) * i); g.stroke(); }
+  const step = W / candles.length, bw = Math.max(4, step * 0.55);
+  candles.forEach((cd, i) => {
+    const x = i * step + step / 2, up = cd.c >= cd.o;
+    g.strokeStyle = up ? "#34d399" : "#f87171"; g.fillStyle = g.strokeStyle;
+    g.beginPath(); g.moveTo(x, y(cd.h)); g.lineTo(x, y(cd.l)); g.stroke();
+    const top = y(Math.max(cd.o, cd.c)), bot = y(Math.min(cd.o, cd.c));
+    g.fillRect(x - bw / 2, top, bw, Math.max(2, bot - top));
+  });
+  const t = $("#mt5-chart-title");
+  if (t) t.textContent = sym + " · " + ($("#p-tf").value || "15m");
+}
+$$(".mw-row[data-symbol]").forEach((row) => row.addEventListener("click", () => {
+  $("#p-symbol").value = row.dataset.symbol;
+  drawMt5Chart();
+  toast("Market Watch: " + row.dataset.symbol + " loaded into Strategy Tester (prototype).");
+}));
+setInterval(() => {
+  $$(".mw-row[data-symbol]").forEach((row) => {
+    const sym = row.dataset.symbol;
+    const bidEl = row.querySelector(".mw-bid"), askEl = row.querySelector(".mw-ask");
+    if (!bidEl || !askEl || !(sym in MW_BASE)) return;
+    MW_BASE[sym] *= 1 + (Math.random() - 0.5) * 0.0006;
+    const dec = sym === "EURUSD" ? 4 : sym === "XAUUSD" ? 1 : 0;
+    bidEl.textContent = MW_BASE[sym].toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    askEl.textContent = (MW_BASE[sym] * 1.00015).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  });
+}, 1800);
+const TOOLBOX_TEXT = {
+  journal: "Tradoor Algo ready. strategy.py loaded.\nTip: edit the code, then Run Backtest.",
+  trade: "Toolbox › Trade (prototype)\nNo open positions.\nPaper account: Demo-Tradoor · Balance $10,000.00\nDeploy stays locked in this layout prototype.",
+  history: "Toolbox › History (prototype)\nNo closed deals yet.\nRun a backtest — deals will appear here in the real build.",
+};
+$$(".toolbox-tab").forEach((b) => b.addEventListener("click", () => {
+  $$(".toolbox-tab").forEach((x) => x.classList.remove("active"));
+  b.classList.add("active");
+  $("#algo-log").textContent = TOOLBOX_TEXT[b.dataset.toolbox] || TOOLBOX_TEXT.journal;
+}));
+
 /* ---------- boot ---------- */
 renderChannel();
 renderCourses();
 drawChart();
 loadTemplate("ma");
+drawMt5Chart();
 showView("community");

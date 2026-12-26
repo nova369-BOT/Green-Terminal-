@@ -237,5 +237,53 @@ fast*:
 *Out of scope for Algo v1: general JS/TS projects, Git UI, debugger/DAP,
 collaborative editing, extension marketplace, code-server/Theia full IDE.*
 
+## 8. “Close to MetaTrader 5” — MT5-like Tradoor
+
+**Goal (owner):** something close to **MetaTrader 5** — but Algo-only, in
+the browser, built from open source. MT5 itself is closed/proprietary
+(free via brokers; symbols, history and execution come from the connected
+broker), so we copy the *experience*, not the code or brand: **Python
+Expert Advisors instead of MQL5**, our own terminal shell, open engines
+underneath.
+
+### MT5 → Tradoor mapping
+
+| MetaTrader 5 | Tradoor equivalent | Open-source piece |
+|---|---|---|
+| Market Watch (Bid/Ask/spread, one-click) | Market Watch panel (in Algo prototype; live ticking) | Own UI + broker/exchange feeds |
+| Navigator — Expert Advisors, Indicators, Scripts | Navigator: Expert Advisors list + “start new EA/indicator” templates | Own UI; templates in §6 |
+| Charts (21 timeframes, indicators, objects) | Chart panel above the editor; real chart in Trade view | [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts) (Apache-2.0, 18,508★) or [KLineChart](https://github.com/klinecharts/KLineChart) (Apache-2.0, 4,455★) |
+| MetaEditor (`OnTick()` EAs, MQL5 compiler) | MetaEditor-style Python editor: Monaco + Pyright (§2–§5) | Monaco/Pyright/Ruff; CPython/Pyodide/Piston (§7) |
+| Strategy Tester — single test, **visual mode**, optimisation, **forward test**, every-tick/real-tick/OHLC models | Strategy Tester panel: model selector (every bar / every tick simulated / visual), results, equity, trades; optimisation + forward split in Phase 2 | Engine below; visual replay = chart + trade markers |
+| Toolbox — Trade, Exposure, History, News, Mailbox, Experts/Journal | Toolbox tabs (Journal/Trade/History in prototype) + status bar (Balance/Equity/Free margin) | Own UI |
+| Market (store) / Signals (copy trading) / VPS hosting | Tradoor Courses marketplace now; strategy store + copy-trading + cloud bot hosting later | Tradoor Phase 3/4 (`TRADOOR_PLAN.md`) |
+
+### The engine underneath (verified 2026-12-26, GitHub API)
+
+| Project | ★ | Licence | MT5-Tester fit |
+|---|---|---|---|
+| [QuantConnect/Lean](https://github.com/QuantConnect/Lean) | 23,173 | **Apache-2.0** | Event-driven backtest + live, Python/C# strategies, fees/slippage/fill models — closest “Strategy Tester brain”. Heavy: C# engine + your own data/ops when self-hosted; QuantConnect Cloud/data are separate paid layers |
+| [nautechsystems/nautilus_trader](https://github.com/nautechsystems/nautilus_trader) | 32,850 | LGPL-3.0 | Rust-core event-driven engine, Python strategies, deterministic backtest→live, multi-venue adapters (brokers/exchanges) — best when tick/order-book accuracy matters |
+| [freqtrade/freqtrade](https://github.com/freqtrade/freqtrade) | 58,381 | GPL-3.0 | Complete crypto bot: backtest, hyperopt optimisation, dry-run, WebUI — great *reference* for a Tester+Toolbox UI, but crypto-only and GPL |
+| [jesse-ai/jesse](https://github.com/jesse-ai/jesse) | 8,947 | MIT (core) | Python research/backtest/optimise framework — friendly EA-like strategy API to learn from; check live-plugin terms separately |
+| [polakowo/vectorbt](https://github.com/polakowo/vectorbt) | 10,315 | Commons Clause | Fast vectorised parameter sweeps (optimisation-style) — ⚠️ Commons Clause restricts hosted/commercial use; research only unless licensed |
+| [mementum/backtrader](https://github.com/mementum/backtrader) | 23,980 | GPL-3.0 | Classic Python backtester — ⚠️ last push 2024-08, unmaintained; reference only |
+
+### Recommended path (MT5-like, phased)
+
+- **MT1 — Shell (done in prototype):** Market Watch + Navigator + chart +
+  MetaEditor-style editor + Strategy Tester panel + Toolbox + status bar.
+- **MT2 — Tester brain:** own Python backtester first (fast to wire to the
+  existing stack + Numba); evaluate **NautilusTrader** (tick-accurate,
+  LGPL) vs **LEAN** (multi-asset, Apache-2.0) when multi-broker live
+  trading is needed. Visual mode = replay trades on the chart.
+- **MT3 — Optimise:** parameter sweeps + forward-test split (train period
+  → unseen forward period, anti-overfitting), like MT5 optimisation.
+- **MT4 — Run 24/7:** paper-first cloud deploy of EAs with kill-switch,
+  logs and loss limits (MT5-VPS equivalent), then live behind confirm.
+
+*Out of scope for Algo v1: general JS/TS projects, Git UI, debugger/DAP,
+collaborative editing, extension marketplace, code-server/Theia full IDE.*
+
 *Snapshot 2026-12-26 via GitHub API (stars/licence/push dates) + project docs.
 Re-verify before committing money — editors move fast.*

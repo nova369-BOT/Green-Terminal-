@@ -20,7 +20,11 @@ python3 -m http.server 8088 --bind 0.0.0.0
   #course-chat), send a message (appears instantly, browser-only),
   see the **course card** posted in #general, join the voice room
   (timer + count change), live-class panel.
-- **Algo** — Python strategy editor **for algo scripts only**: load the
+- **Algo (MT5-style shell)** — Market Watch (click a symbol, prices tick),
+  Navigator (Expert Advisors + templates), chart panel, MetaEditor-style
+  Python editor, Strategy Tester (model selector + simulated results),
+  Toolbox tabs (Journal/Trade/History) and an MT5-like status bar.
+  Python strategy editor **for algo scripts only**: load the
   MA/RSI/Bollinger templates, edit code (line numbers, Tab key works),
   tweak Symbol/Timeframe/Capital/Fee, press **Run Backtest** → simulated
   metrics, equity curve, trades and log output appear. Delete `main()`

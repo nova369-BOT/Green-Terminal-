@@ -75,24 +75,36 @@
 <!-- ===================== ALGO EDITOR (strategies only) ===================== -->
 <main id="view-algo" class="view hidden">
   <aside class="algo-lib">
-    <h3>MY ALGOS</h3>
-    <button class="algo-item active">MA Cross <span class="tag">PAPER</span></button>
-    <button class="algo-item">RSI + Bollinger <span class="tag draft">DRAFT</span></button>
-    <button class="algo-item">Grid Bot <span class="tag draft">DRAFT</span></button>
-    <h3 style="margin-top:20px">TEMPLATES</h3>
+    <h3>MARKET WATCH</h3>
+    <div class="mw-row mw-head"><span>Symbol</span><span>Bid</span><span>Ask</span><span>Spr.</span></div>
+    <button class="mw-row" data-symbol="BTCUSDT"><span>BTCUSDT</span><b class="mw-bid">97,420</b><b class="mw-ask">97,435</b><span>15</span></button>
+    <button class="mw-row" data-symbol="ETHUSDT"><span>ETHUSDT</span><b class="mw-bid">3,412</b><b class="mw-ask">3,414</b><span>2</span></button>
+    <button class="mw-row" data-symbol="XAUUSD"><span>XAUUSD</span><b class="mw-bid">2,915.4</b><b class="mw-ask">2,915.9</b><span>0.5</span></button>
+    <button class="mw-row" data-symbol="EURUSD"><span>EURUSD</span><b class="mw-bid">1.0842</b><b class="mw-ask">1.0844</b><span>0.2</span></button>
+    <h3 style="margin-top:18px">NAVIGATOR</h3>
+    <div class="nav-account">▸ Demo-Tradoor <span class="muted small">Balance $10,000</span></div>
+    <div class="nav-cat">EXPERT ADVISORS</div>
+    <button class="algo-item active">MA Cross EA <span class="tag">PAPER</span></button>
+    <button class="algo-item">RSI + Bollinger EA <span class="tag draft">DRAFT</span></button>
+    <button class="algo-item">Grid Bot EA <span class="tag draft">DRAFT</span></button>
+    <div class="nav-cat">START NEW EA / INDICATOR</div>
     <button class="algo-item tpl" data-tpl="ma">MA Crossover</button>
     <button class="algo-item tpl" data-tpl="rsi">RSI Reversion</button>
     <button class="algo-item tpl" data-tpl="bb">Bollinger Breakout</button>
-    <div class="side-note">Algo scripts only.<br>Python · backtest · paper deploy.<br><span class="muted">Live trading locked in prototype.</span></div>
+    <div class="side-note"><b>MT5-style layout (prototype).</b><br>Algo scripts only — Python Expert Advisors, Strategy Tester, paper/live deploy.<br><span class="muted">Live trading locked in prototype.</span></div>
   </aside>
 
   <section class="algo-main">
     <div class="algo-toolbar">
-      <span class="file-tab">strategy.py <span class="muted">· Python</span></span>
+      <span class="file-tab">strategy.py <span class="muted">· MetaEditor-style · Python EA</span></span>
       <span class="dot-ok" title="Saved (prototype: in-browser only)">●</span>
       <span class="flex"></span>
       <button class="btn-preview" id="algo-format">Format</button>
       <button class="btn-gold" id="algo-run-top">▶ Run Backtest</button>
+    </div>
+    <div class="mt5-chart-panel">
+      <div class="mt5-chart-head"><span id="mt5-chart-title">BTCUSDT · 15m</span><span class="muted small">Chart — prototype candles · visual tester replay comes with real engine</span></div>
+      <canvas id="mt5-chart" width="1000" height="300"></canvas>
     </div>
     <div class="editor-wrap">
       <div id="line-numbers" aria-hidden="true">1</div>
@@ -110,9 +122,18 @@
   </section>
 
   <aside class="algo-results">
-    <h3>BACKTEST</h3>
+    <h3>STRATEGY TESTER</h3>
+    <label class="tester-label">Model
+      <select id="tester-model" class="tester-select">
+        <option>Every bar (fast)</option>
+        <option>Every tick — simulated</option>
+        <option>Visual mode</option>
+      </select>
+    </label>
     <div class="bt-row"><span>Range</span><b>2024-01-01 → 2024-12-31</b></div>
     <div class="bt-row"><span>Slippage</span><b>0.02%</b></div>
+    <div class="bt-row"><span>Optimisation</span><b>Phase 2</b></div>
+    <div class="bt-row"><span>Forward test</span><b>Phase 2</b></div>
     <button class="btn-gold wide" id="algo-run">▶ Run Backtest</button>
     <div id="bt-empty" class="bt-empty">Not run yet.<br>Press Run Backtest —<br>results appear here.</div>
     <div id="bt-results" class="hidden">
@@ -128,10 +149,20 @@
       <h4>Recent trades</h4>
       <div id="bt-trades" class="bt-trades"></div>
     </div>
-    <h4 style="margin:16px 0 6px">Output</h4>
+    <div class="toolbox-tabs" role="tablist" aria-label="Toolbox">
+      <button class="toolbox-tab active" data-toolbox="journal">Experts / Journal</button>
+      <button class="toolbox-tab" data-toolbox="trade">Trade</button>
+      <button class="toolbox-tab" data-toolbox="history">History</button>
+    </div>
     <pre id="algo-log" class="algo-log">Tradoor Algo ready. strategy.py loaded.
 Tip: edit the code, then Run Backtest.</pre>
   </aside>
+  <div class="mt5-statusbar">
+    <span class="conn">● Connected</span><span>Demo-Tradoor</span>
+    <span>Balance: <b>$10,000.00</b></span><span>Equity: <b>$10,000.00</b></span>
+    <span>Free margin: <b>$10,000.00</b></span>
+    <span class="muted">MT5-style shell · prototype data only</span>
+  </div>
 </main>
 
 <!-- ===================== COMMUNITY ===================== -->

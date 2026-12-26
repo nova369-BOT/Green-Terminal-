@@ -119,6 +119,24 @@ button{font:inherit;cursor:pointer}
 .bt-trades{font-family:var(--mono);font-size:12px;display:flex;flex-direction:column;gap:5px}
 .bt-trades .t-row{display:flex;justify-content:space-between;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
 .algo-log{background:#050807;border:1px solid var(--line);border-radius:10px;padding:12px;font:12px/1.6 var(--mono);color:#a7f3d0;height:170px;overflow-y:auto;white-space:pre-wrap;margin:0}
+/* MT5-style shell */
+#view-algo{flex-wrap:wrap}
+.mw-row{display:grid;grid-template-columns:1.2fr .95fr .95fr .5fr;gap:6px;width:100%;border:0;background:transparent;color:#cbd5e1;text-align:left;padding:7px 9px;border-radius:8px;font:12px var(--mono)}
+.mw-row:hover{background:#14201a}
+.mw-head{color:var(--muted);font-size:10.5px;letter-spacing:.06em;cursor:default}
+.mw-head:hover{background:transparent}
+.nav-account{padding:8px 10px;font-weight:700;font-size:13px}
+.nav-cat{margin:14px 4px 6px;font-size:10.5px;letter-spacing:.14em;color:var(--gold);font-weight:700}
+.mt5-chart-panel{border-bottom:1px solid var(--line);background:#0a0f0c;padding:10px 14px 12px;flex:none}
+.mt5-chart-head{display:flex;justify-content:space-between;gap:10px;font:700 12px var(--mono);margin-bottom:8px}
+#mt5-chart{width:100%;height:150px;display:block;background:#0a0f0c;border:1px solid var(--line);border-radius:10px}
+.editor-wrap{min-height:150px}
+.tester-label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.tester-select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px 10px}
+.toolbox-tabs{display:flex;gap:6px;margin:16px 0 8px}
+.toolbox-tab{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700}
+.toolbox-tab.active{background:#14532d;color:#fff;border-color:#14532d}
+.mt5-statusbar{flex-basis:100%;display:flex;gap:22px;align-items:center;flex-wrap:wrap;padding:8px 16px;background:#0a0f0c;border-top:1px solid var(--line);font:12px var(--mono);color:#cbd5e1}
 /* courses */
 .courses-wrap{flex:1;overflow-y:auto;padding:26px 34px}
 .course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
