@@ -265,6 +265,45 @@ the server + a real LICENSE and confirms self-hosting rights. The
 "every feature" claims (1,000-user calls, E2EE, AI summaries) belong to
 their closed hosted backend, not to anything you can `docker compose up`.
 
+### Mezon vs the rest — head-to-head (checked 2026-12-26)
+
+Score = fitness as **the foundation for your own every-feature app**
+(not how good the hosted product feels). ★ = GitHub stars, same-day API.
+
+| Dimension | **Mezon** | **Rocket.Chat** | **Zulip** | **Mattermost** | **Matrix / Element** | **Signal / Telegram** |
+|---|---|---|---|---|---|---|
+| Repo | [mezonai/mezon](https://github.com/mezonai/mezon) | [RocketChat/Rocket.Chat](https://github.com/RocketChat/Rocket.Chat) | [zulip/zulip](https://github.com/zulip/zulip) | [mattermost/mattermost](https://github.com/mattermost/mattermost) | [element-hq/element-web](https://github.com/element-hq/element-web) + [synapse](https://github.com/element-hq/synapse) | Clients only (see §4) |
+| Popularity | 2,048★ · 64 forks | **46,847★ · 14,375 forks** | 26,558★ · 10,994 forks | 39,953★ · 9,196 forks | 13,727★ web · 4,905★ server | 29,853★ / 34,042★ clients |
+| What is open? | Web UI client + SDKs | **Full server + all clients** | **Full server + all clients** | **Full server + all clients** | **Server + clients + protocol** | Client code only |
+| Can YOU run your own copy? | ❌ No — client needs their hosted backend; custom C server/SFU unpublished | ✅ `docker compose` + Mongo replica + S3 | ✅ Docker, 5 services | ✅ Docker + PostgreSQL | ✅ decode: Synapse/Continuwuity + Element | ❌ Servers closed/centralised |
+| Licence you can rely on | ⚠️ README says MIT, **no LICENSE file** — needs written OK | ✅ MIT core (`ee/` = paid) | ✅ Apache-2.0, no paid tier | ⚠️ MIT compiled / AGPL source + paid Enterprise | ⚠️ AGPL (Element/Synapse); Apache (Continuwuity) | ⚠️ AGPL/GPL clients; no server to licence |
+| Text, threads, reactions | ● (hosted product) | ● | ● topics model | ● | ● | ● |
+| **Tagging** (@mentions, #tags, topics, labels) | ◐ Discord-style mentions/roles in clans | ● @all/@here, mentions, reactions | ● **best**: Stream+Topic on every message, superb search operators | ● @channel/@all | ● @room, tags on rooms | ● Telegram #hashtags are richest; Signal @mentions only |
+| Voice notes, photos, **video/file upload** | ● product claims 500 MB files; hosted only | ● S3/MinIO backends | ● files built in | ● | ● media repo per homeserver | ● Telegram 2–4 GB files |
+| 1:1 + group **voice/video calls** | ● product claims HD to 1,000 users — on *their* SFU, not yours | ● built in (LiveKit-based native video in new versions) | ○ link-out to Jitsi/BBB only | ◐ Calls plugin | ● Element Call (LiveKit SFU, E2EE) | ● |
+| **Meetings** (links, lobby, screen-share, recording) | ◐ product: screen-share/record/stream claims; hosted | ● meetings + recordings via providers | ◐ via Jitsi/BBB | ◐ plugin | ● Element Call groups/guests | ◐ Telegram live streams; no meeting room system |
+| E2EE privacy | ◐ claimed E2EE/zero-knowledge — hosted backend, can't audit your own deployment | ◐ opt-in per room | ○ TLS only | ◐ Enterprise | ● default in private rooms, audited protocol | ● Signal everything; ◐ Telegram secret chats only |
+| Bots / apps / API | ● SDKs + bot examples + app store (on their platform) | ● Apps Engine marketplace | ◐ REST/Python API, webhooks | ● plugins/integrations | ◐ bots + bridges | ● Telegram bots are the gold standard (on their server) |
+| Stories / channels / discovery | ◐ clans + discover directory (hosted) | ◐ channels, no stories | ○ | ○ | ◐ public rooms directory | ● Telegram channels/stories; Signal minimal |
+| Federation (talk to other servers) | ○ | ● Matrix + XMPP native now | ○ | ◐ paid/shared channels | ● core design | ○ |
+| Omnichannel (website/WhatsApp/email inbox) | ○ | ● **unique** | ○ | ○ | ○ | ○ |
+| **Selling courses / payments** | ◐ premium memberships + MMN token rewards — paid *community*, not courses/checkout/LMS | ○ build module (Medusa) | ○ build module | ○ build module | ○ build module | ○ Premium/gifts ≠ course shop |
+| Classes: whiteboard, polls, breakouts, attendance | ○ (events/RSVP only) | ◐ polls apps; add BBB | ◐ via BBB | ◐ via BBB | ◐ via BBB | ○ |
+| Clients web/iOS/Android/desktop | ● product; only web repo is public | ● all, official | ● all, official | ● all, official | ● all, official | ● all |
+| **Effort for YOU to launch** | ❌ Join their platform **or** rebuild a C backend/SFU yourself | ✅ **Weeks** — install, brand, add courses | ✅ Weeks for chat; +Jitsi/BBB for calls | ✅ Weeks; pay for SAML/compliance if needed | ⚠️ Months of ops: federation, abuse, media retention | ❌ Impossible as own server |
+| **Foundation score /10** | **3** — 8 as hosted product/inspiration, 3 as your base | **8** | **7** | **6.5** | **7** (privacy pick) | **— study only** |
+
+**How to read Mezon's row:** every ● in Mezon's column describes the
+*mezon.ai hosted service*, not code you can deploy — the repo itself
+(`chat`/`admin`/`discover` web apps) still needs their unpublished
+backend (`mezon-sfu`, `libmezia`, proto-server on Valkey/ScyllaDB) to
+do anything. Rocket.Chat/Zulip/Mattermost/Matrix ●s come with a server
+you control; that single row — "can you run your own copy?" — decides
+the ranking. If Mezon publishes the server + a real LICENSE file, its
+score would jump; until then it sits with Signal/Telegram as
+"learn from it," just with a prettier Discord-like UI and a bot SDK
+you *can* legally use (Apache-2.0 `mezon-js`) to build on their platform.
+
 ### Discourse / Mastodon — community add-ons, not messengers
 If you later want public forums (course Q&A) or a federated social feed,
 Discourse (GPL-2.0) and Mastodon (AGPL-3.0) are the standard open
