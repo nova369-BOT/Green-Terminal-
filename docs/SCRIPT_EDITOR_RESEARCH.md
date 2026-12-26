@@ -331,5 +331,45 @@ engineering guidance, not legal advice; confirm before launch.
 *Out of scope for Algo v1: general JS/TS projects, Git UI, debugger/DAP,
 collaborative editing, extension marketplace, code-server/Theia full IDE.*
 
+## 10. Hidden gems — good backtesters that are NOT popular (deep dive)
+
+*Method (2026-12-26): broad GitHub searches (backtest engine / event-driven /
+walk-forward / tick / order-book…), filtered to <~5k★ and pushed in 2026,
+then hand-checked LICENSE **files** (not badges), contributors, tests,
+releases and README APIs. Several famous-looking finds were disqualified
+on licence or fit — see traps below.*
+
+### Shortlist
+
+| Project | ★ / Licence / Pushed | Why it's good | Verdict for Tradoor |
+|---|---|---|---|
+| **[alphabench/raptorbt](https://github.com/alphabench/raptorbt)** | 63 · **MIT** · 2026-11-22 | Rust engine + Python `Strategy` class (`on_bar`, registered indicators, `enter()/close_position()`), **same class backtests, papers and trades live**, orders/fills/fees-by-date/margin/sessions/multi-timeframe/risk/journal-resume modelled; TA-Lib parity fixtures + stats module checked against references. `pip install raptorbt` (Linux/macOS) | 🥇 **Best hidden find — pilot it.** Risks: 1 contributor, created 2026-01, young. Mitigation: pin version, run its correctness fixtures + our own checks, fork is allowed (MIT) |
+| **[barter-rs/barter-rs](https://github.com/barter-rs/barter-rs)** | 2,409 · MIT · 2026-08-24 | Modular Rust event-driven live+backtest framework (data/execution/simulator crates), 12 contributors since 2022 | Strong Rust **backend-service** candidate later; strategies are Rust, so it can't host retail Python EAs directly |
+| **[nkaz001/hftbacktest](https://github.com/nkaz001/hftbacktest)** | 5,276 · MIT · 2025-12-23 | Tick + L2/L3 order-book backtesting with queue position & latency, Rust + Python(Numba) APIs, 22 contributors, Binance/Bybit examples | Specialist for market-making/HFT validation; overkill/complex for retail bar EAs |
+| **[tuantqse90/truefill](https://github.com/tuantqse90/truefill)** | 4 · Apache-2.0 · 2026-12-24 | Desktop tester **in the MT5 mould**: Python `on_bar` bots, draggable `Param`s, editor suggestions with line-number errors, keeps last days **unseen as holdout** while tuning, re-checks fills on recorded order book (“true fill”), paper trading | 💎 **Steal the UX/report ideas, don't depend on it** (1 contributor, created 2026-12-12, Mac desktop app) |
+| [mhallsmoore/qstrader](https://github.com/mhallsmoore/qstrader) | 3,500 · MIT · 2024-06-30 | QuantStart event-driven engine with tearsheet reports | Stale — design reference only |
+| [pmorissette/bt](https://github.com/pmorissette/bt) | 3,067 · MIT · 2026-12-25 | Portfolio allocation backtests, cost models, ffn stats/charts | Allocation-style, not EA order execution |
+| [stefan-jansen/zipline-reloaded](https://github.com/stefan-jansen/zipline-reloaded) | 2,056 · Apache-2.0 · 2026-12-24 | Quantopian `initialize/handle_data` event-driven API | Data-bundle pipeline burden; no live/UI |
+
+### Disqualified after deep check (read the LICENSE file, not the badge!)
+
+- **[manifoldbt/manifoldbt](https://github.com/manifoldbt/manifoldbt)** (67★) — ⚠️ **Trap:** Python wrapper is Apache-2.0, but `LICENSE-ENGINE` says the compiled Rust engine is **proprietary, source not published**, and forbids *“providing to third parties, for a fee, a product or service whose value derives entirely or substantially from the Engine”* — i.e. exactly a hosted Tradoor. Strategies are also a vectorised DSL, not imperative EAs. (Its correctness-vs-vectorbt public CI method is worth copying.)
+- **[Lumiwealth/lumibot](https://github.com/Lumiwealth/lumibot)** (2,352★, **GPL-3.0**) and **[pst-group/pysystemtrade](https://github.com/pst-group/pysystemtrade)** (3,720★, **GPL-3.0**) — genuinely good (multi-broker / systematic futures), but GPL: references, not embedded core.
+- **[cinar/indicator](https://github.com/cinar/indicator)** (1,958★, **AGPL-3.0**, Go) · **[tradingstrategy-ai](https://github.com/tradingstrategy-ai/trading-strategy)** (386★, **AGPL-3.0** LICENSE.txt, DEX-focused) — copyleft/network traps for SaaS.
+- **[lo2cin4/lo2cin4bt](https://github.com/lo2cin4/lo2cin4bt)** (302★) — **CC BY-NC 4.0** (non-commercial) desktop app with JSON strategy blocks.
+- **[santoshlite/EigenLedger](https://github.com/santoshlite/EigenLedger)** (1,087★, Apache-2.0) — portfolio wrapper around QuantStats/PyPortfolioOpt, pushed 2025-09; not an EA engine. **[xuanronaldo/positionbt](https://github.com/xuanronaldo/positionbt)** (127★, MIT) — single-symbol only, position-series abstraction skips order modelling. **[Chandlercjy/OnePy](https://github.com/Chandlercjy/OnePy)** (301★, MIT) — event-driven but Python-3.6/TA-Lib/pymongo-era deps. **[MegaJoctan/StrategyTester5](https://github.com/MegaJoctan/StrategyTester5)** (44★, MIT) — simulates the MT5 API but needs a running MT5 terminal + broker data; not standalone web.
+
+### Recommendation
+
+No obscure project is a safe sole bet yet. **Pilot RaptorBT** behind the
+same sandbox adapter planned in §9 (pin a version, verify fills/metrics
+against an independent calculation, keep the MIT fork option), while
+**NautilusTrader (§9) remains the safe production engine**. Borrow
+Truefill's holdout-report + true-fill UX and ManifoldBT's
+correctness-check CI discipline regardless of engine choice.
+
+*Out of scope for Algo v1: general JS/TS projects, Git UI, debugger/DAP,
+collaborative editing, extension marketplace, code-server/Theia full IDE.*
+
 *Snapshot 2026-12-26 via GitHub API (stars/licence/push dates) + project docs.
 Re-verify before committing money — editors move fast.*
