@@ -14,7 +14,7 @@ function toast(msg) {
 
 /* ---------- view switching ---------- */
 function showView(name) {
-  for (const v of ["trade", "community", "courses"]) {
+  for (const v of ["trade", "algo", "community", "courses"]) {
     $("#view-" + v).classList.toggle("hidden", v !== name);
   }
   $$(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === name));
@@ -254,8 +254,158 @@ window.addEventListener("resize", drawChart);
 $("#btn-long").addEventListener("click", () => toast("Prototype: LONG order would go to your broker here."));
 $("#btn-short").addEventListener("click", () => toast("Prototype: SHORT order would go to your broker here."));
 
+/* ---------- ALGO editor (prototype: Python strategies only) ---------- */
+const TEMPLATES = {
+  ma: `# Tradoor Algo — MA Crossover
+from tradoor import strategy, ta
+
+params = {"fast": 9, "slow": 21, "risk_pct": 1.0}
+
+@strategy(symbols=["BTCUSDT"], timeframe="15m")
+def main(ctx):
+    fast = ta.ema(ctx.close, params["fast"])
+    slow = ta.ema(ctx.close, params["slow"])
+
+    if ta.crossed_above(fast, slow) and not ctx.position:
+        ctx.buy(size_pct=params["risk_pct"])
+    elif ta.crossed_below(fast, slow) and ctx.position:
+        ctx.sell_all()
+`,
+  rsi: `# Tradoor Algo — RSI Mean Reversion
+from tradoor import strategy, ta
+
+params = {"period": 14, "oversold": 30, "overbought": 70}
+
+@strategy(symbols=["ETHUSDT"], timeframe="1h")
+def main(ctx):
+    rsi = ta.rsi(ctx.close, params["period"])
+
+    if rsi < params["oversold"] and not ctx.position:
+        ctx.buy(size_pct=1.0)
+    elif rsi > params["overbought"] and ctx.position:
+        ctx.sell_all()
+`,
+  bb: `# Tradoor Algo — Bollinger Breakout
+from tradoor import strategy, ta
+
+params = {"period": 20, "mult": 2.0}
+
+@strategy(symbols=["XAUUSD"], timeframe="15m")
+def main(ctx):
+    upper, mid, lower = ta.bollinger(ctx.close, params["period"], params["mult"])
+
+    if ctx.close[-1] > upper[-1] and not ctx.position:
+        ctx.buy(size_pct=1.0)
+    elif ctx.close[-1] < lower[-1] and ctx.position:
+        ctx.sell_all()
+`,
+};
+const algoCode = $("#algo-code"), lineNums = $("#line-numbers");
+function syncLines() {
+  const n = algoCode.value.split("\n").length;
+  lineNums.textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n");
+}
+function loadTemplate(key) {
+  algoCode.value = TEMPLATES[key];
+  syncLines();
+  algoCode.scrollTop = 0; lineNums.scrollTop = 0;
+}
+algoCode.addEventListener("input", syncLines);
+algoCode.addEventListener("scroll", () => { lineNums.scrollTop = algoCode.scrollTop; });
+algoCode.addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  e.preventDefault();
+  const s = algoCode.selectionStart;
+  algoCode.setRangeText("    ", s, algoCode.selectionEnd, "end");
+  syncLines();
+});
+$$(".algo-item.tpl").forEach((b) => b.addEventListener("click", () => {
+  loadTemplate(b.dataset.tpl);
+  toast("Template loaded: " + b.textContent.trim());
+}));
+$("#algo-format").addEventListener("click", () => {
+  algoCode.value = algoCode.value.split("\n").map((l) => l.replace(/\s+$/, "")).join("\n");
+  syncLines();
+  toast("Formatted (prototype trims trailing spaces — real Tradoor uses Ruff).");
+});
+
+function algoLog(msg, bad) {
+  const el = $("#algo-log");
+  el.textContent += (bad ? "\n[error] " : "\n") + msg;
+  el.scrollTop = el.scrollHeight;
+  el.style.color = bad ? "#fca5a5" : "#a7f3d0";
+}
+function hashCode(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return Math.abs(h); }
+function seededRand(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+async function runBacktest(btn) {
+  const code = algoCode.value;
+  const logEl = $("#algo-log");
+  logEl.textContent = "— backtest run (prototype simulation) —";
+  if (!code.includes("def main")) {
+    algoLog("Strategy needs a main(ctx) function — add one, then run again.", true);
+    toast("No main() found — fix the code first (real Tradoor via Pyright).");
+    return;
+  }
+  const symbol = ($("#p-symbol").value || "BTCUSDT").trim();
+  const tf = ($("#p-tf").value || "15m").trim();
+  const cap = parseFloat($("#p-cap").value) || 10000;
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = "Running…";
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  algoLog("Loading " + symbol + " " + tf + " candles 2024-01-01 → 2024-12-31 …"); await wait(350);
+  algoLog("Indicators computed: ema/rsi/bollinger (prototype numbers)"); await wait(350);
+
+  const rnd = seededRand(hashCode(code + symbol + tf));
+  const pnl = Math.round(-800 + rnd() * 3200);
+  const pf = pnl >= 0 ? (1.1 + rnd() * 1.3) : (0.55 + rnd() * 0.4);
+  const sharpe = (pnl / Math.max(1, cap) * 8 + (rnd() - 0.3)).toFixed(2);
+  const dd = -(3 + rnd() * 14).toFixed(1);
+  const trades = 18 + Math.floor(rnd() * 120);
+  const win = Math.round((pnl >= 0 ? 52 + rnd() * 22 : 38 + rnd() * 18));
+  algoLog("Simulating bars with fees + slippage …"); await wait(400);
+  algoLog("Done: " + trades + " trades, net " + (pnl >= 0 ? "+" : "") + "$" + pnl.toLocaleString("en-US"));
+
+  $("#bt-empty").classList.add("hidden");
+  $("#bt-results").classList.remove("hidden");
+  const pnlEl = $("#m-pnl");
+  pnlEl.textContent = (pnl >= 0 ? "+" : "-") + "$" + Math.abs(pnl).toLocaleString("en-US");
+  pnlEl.className = pnl >= 0 ? "up" : "down";
+  $("#m-pf").textContent = pf.toFixed(2);
+  $("#m-sharpe").textContent = sharpe;
+  $("#m-dd").textContent = dd + "%";
+  $("#m-trades").textContent = trades;
+  $("#m-win").textContent = win + "%";
+
+  // equity curve (prototype)
+  const cv = $("#equity"), g = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  g.fillStyle = "#0a0f0c"; g.fillRect(0, 0, W, H);
+  const pts = []; let v = cap;
+  const drift = pnl / 40;
+  for (let i = 0; i <= 40; i++) { pts.push(v); v += drift + (rnd() - 0.48) * cap * 0.012; if (i === 40) pts.push(cap + pnl); }
+  const lo = Math.min(...pts) * 0.995, hi = Math.max(...pts) * 1.005;
+  const y = (val) => H - ((val - lo) / (hi - lo || 1)) * (H - 16) - 8;
+  g.strokeStyle = "#374151"; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(0, y(cap)); g.lineTo(W, y(cap)); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = pnl >= 0 ? "#34d399" : "#f87171"; g.lineWidth = 3; g.beginPath();
+  pts.forEach((p, i) => { const x = (i / (pts.length - 1)) * (W - 8) + 4; i ? g.lineTo(x, y(p)) : g.moveTo(x, y(p)); });
+  g.stroke();
+
+  $("#bt-trades").innerHTML = Array.from({ length: 5 }, () => {
+    const side = rnd() > 0.5 ? "LONG" : "SHORT";
+    const tp = Math.round((rnd() - 0.42) * 900);
+    return `<div class="t-row"><span>${symbol}</span><span class="${side === "LONG" ? "up" : "down"}">${side}</span><span class="${tp >= 0 ? "up" : "down"}">${tp >= 0 ? "+" : ""}$${tp}</span></div>`;
+  }).join("");
+
+  btn.disabled = false; btn.textContent = label;
+  toast("Prototype backtest done — results are simulated, wiring to the real engine is Phase E2/E3.");
+}
+$("#algo-run").addEventListener("click", (e) => runBacktest(e.currentTarget));
+$("#algo-run-top").addEventListener("click", (e) => runBacktest(e.currentTarget));
+
 /* ---------- boot ---------- */
 renderChannel();
 renderCourses();
 drawChart();
+loadTemplate("ma");
 showView("community");

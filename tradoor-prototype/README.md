@@ -20,6 +20,11 @@ python3 -m http.server 8088 --bind 0.0.0.0
   #course-chat), send a message (appears instantly, browser-only),
   see the **course card** posted in #general, join the voice room
   (timer + count change), live-class panel.
+- **Algo** — Python strategy editor **for algo scripts only**: load the
+  MA/RSI/Bollinger templates, edit code (line numbers, Tab key works),
+  tweak Symbol/Timeframe/Capital/Fee, press **Run Backtest** → simulated
+  metrics, equity curve, trades and log output appear. Delete `main()`
+  and run again to see the error path. Paper deploy stays locked.
 - **Buy course** (in chat or Courses) → simulated checkout modal → Pay →
   course unlocks everywhere: card button becomes "Open course ✓" and it
   appears under **My courses** with progress. This is the Phase-3 flow

@@ -20,6 +20,7 @@
     <button data-view="trade" class="nav-btn">Charts</button>
     <button data-view="trade" class="nav-btn">Backtest</button>
     <button data-view="trade" class="nav-btn">Orders</button>
+    <button data-view="algo" class="nav-btn">Algo</button>
     <button data-view="community" class="nav-btn active">Community</button>
     <button data-view="courses" class="nav-btn">Courses</button>
   </nav>
@@ -68,6 +69,68 @@
       <p>Chat with traders while you trade.</p>
       <button class="btn-gold" data-goto="community">Open Community →</button>
     </div>
+  </aside>
+</main>
+
+<!-- ===================== ALGO EDITOR (strategies only) ===================== -->
+<main id="view-algo" class="view hidden">
+  <aside class="algo-lib">
+    <h3>MY ALGOS</h3>
+    <button class="algo-item active">MA Cross <span class="tag">PAPER</span></button>
+    <button class="algo-item">RSI + Bollinger <span class="tag draft">DRAFT</span></button>
+    <button class="algo-item">Grid Bot <span class="tag draft">DRAFT</span></button>
+    <h3 style="margin-top:20px">TEMPLATES</h3>
+    <button class="algo-item tpl" data-tpl="ma">MA Crossover</button>
+    <button class="algo-item tpl" data-tpl="rsi">RSI Reversion</button>
+    <button class="algo-item tpl" data-tpl="bb">Bollinger Breakout</button>
+    <div class="side-note">Algo scripts only.<br>Python · backtest · paper deploy.<br><span class="muted">Live trading locked in prototype.</span></div>
+  </aside>
+
+  <section class="algo-main">
+    <div class="algo-toolbar">
+      <span class="file-tab">strategy.py <span class="muted">· Python</span></span>
+      <span class="dot-ok" title="Saved (prototype: in-browser only)">●</span>
+      <span class="flex"></span>
+      <button class="btn-preview" id="algo-format">Format</button>
+      <button class="btn-gold" id="algo-run-top">▶ Run Backtest</button>
+    </div>
+    <div class="editor-wrap">
+      <div id="line-numbers" aria-hidden="true">1</div>
+      <textarea id="algo-code" spellcheck="false" aria-label="Algo strategy editor (Python prototype)"></textarea>
+    </div>
+    <div class="algo-params">
+      <label>Symbol <input id="p-symbol" value="BTCUSDT"></label>
+      <label>Timeframe <input id="p-tf" value="15m"></label>
+      <label>Capital $ <input id="p-cap" value="10000"></label>
+      <label>Fee % <input id="p-fee" value="0.05"></label>
+      <label class="deploy">Paper deploy
+        <button class="btn-buy" id="deploy-paper" disabled title="Prototype: deployment is disabled">OFF — locked</button>
+      </label>
+    </div>
+  </section>
+
+  <aside class="algo-results">
+    <h3>BACKTEST</h3>
+    <div class="bt-row"><span>Range</span><b>2024-01-01 → 2024-12-31</b></div>
+    <div class="bt-row"><span>Slippage</span><b>0.02%</b></div>
+    <button class="btn-gold wide" id="algo-run">▶ Run Backtest</button>
+    <div id="bt-empty" class="bt-empty">Not run yet.<br>Press Run Backtest —<br>results appear here.</div>
+    <div id="bt-results" class="hidden">
+      <div class="metric-grid">
+        <div><span>Net P&amp;L</span><b id="m-pnl" class="up">—</b></div>
+        <div><span>Profit factor</span><b id="m-pf">—</b></div>
+        <div><span>Sharpe</span><b id="m-sharpe">—</b></div>
+        <div><span>Max drawdown</span><b id="m-dd" class="down">—</b></div>
+        <div><span>Trades</span><b id="m-trades">—</b></div>
+        <div><span>Win rate</span><b id="m-win">—</b></div>
+      </div>
+      <canvas id="equity" width="560" height="220"></canvas>
+      <h4>Recent trades</h4>
+      <div id="bt-trades" class="bt-trades"></div>
+    </div>
+    <h4 style="margin:16px 0 6px">Output</h4>
+    <pre id="algo-log" class="algo-log">Tradoor Algo ready. strategy.py loaded.
+Tip: edit the code, then Run Backtest.</pre>
   </aside>
 </main>
 

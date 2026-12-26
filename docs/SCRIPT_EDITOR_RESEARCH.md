@@ -8,6 +8,22 @@ editor with a bunch of features to make coding easier.*
 your code — real completions, go-to-definition, live error squiggles,
 signature help for your platform API, and formatting that never corrupts code.
 
+> **SCOPE — ALGO ONLY (clarified by owner):** this editor exists for
+> **algorithmic trading scripts only** — Python strategies/indicators that
+> load market data, compute signals, backtest, and (paper/live) place
+> orders. It is **not** a general-purpose IDE: no general JS/TS project
+> work, no multi-language dev environment, no Git client, no extension
+> marketplace. Everything below is filtered through that scope:
+> Monaco/CodeMirror (Python) + Pyright/Ruff + a backtest runner are the
+> stack; code-server/Theia/Zed-class full IDEs are out of scope unless a
+> future "pro/desktop" product is wanted. Algo-specific must-haves:
+> platform-API stubs (`ta.*` indicators, `ctx` data/orders) with exact
+> completions · strategy templates · parameter schema (symbol, timeframe,
+> date range, fees/slippage parsed from the script) · Run→Backtest with
+> metrics + equity curve + trade list · version↔backtest pairing ·
+> paper-deploy with kill-switch + logs · schedules/live-loop safeguards
+> (never live by default). See the Algo checklist in §6.
+
 ## Short answer
 
 - **Embed in Tradoor web app → [Monaco Editor](https://github.com/microsoft/monaco-editor)
@@ -155,6 +171,29 @@ console + publish-to-community · **E4** debug, collab, AI panel ·
   before embedding in a closed commercial app.
 - ⚠️ Sandpack/WebContainers-style JS sandboxes: check hosted-service TOS
   before shipping as your runner; Piston/Pyodide avoid the issue.
+
+## 6. Algo-only checklist (the actual build list)
+
+| # | Feature | Why an algo editor needs it |
+|---|---|---|
+| 1 | Python highlighting + bracket/wrap/find/multi-cursor (Monaco desktop, CodeMirror mobile) | Daily editing comfort |
+| 2 | Pyright IntelliSense against **Tradoor stubs**: `ta.ema/rsi/macd/bb…`, `ctx.close/high/low/volume`, `ctx.buy/sell`, order/position objects | Accuracy: wrong arg types caught before backtest |
+| 3 | Live diagnostics + Problems panel + plain-English error explanations | Beginners fix mistakes fast |
+| 4 | Ruff format-on-save + lint rules (unused imports, undefined names) | Clean, safe code |
+| 5 | Strategy templates: MA-cross, RSI mean-reversion, Bollinger breakout, grid/DCA | Start in seconds, learn API by example |
+| 6 | Parameter schema in code (e.g. `params = {...}` / typed defaults) → auto-built settings form | Symbol/timeframe/lookbacks/fees without touching code |
+| 7 | Backtest settings bar: date range, initial capital, commission %, slippage, walk-forward | Honest results, no lookahead surprises |
+| 8 | **Run Backtest** → equity curve, trades table, Net P&L, profit factor, Sharpe/Sortino, max drawdown, win-rate, time-in-market | The core payoff loop |
+| 9 | Output/log console (xterm.js pane): data load → signals → orders → errors with line numbers | Debug strategies like a pro |
+| 10 | Version history + DiffEditor compare; each version remembers its backtest result | "Which change made it profitable?" answered |
+| 11 | Autosave drafts + named strategies library (My Algos) | Never lose a working strategy |
+| 12 | Deploy: **Paper first** (toggle), Live locked behind explicit confirm + kill-switch + max-loss guard | Safety: algo money mistakes are real |
+| 13 | Live-loop safeguards: schedule/interval, max-position & loss limits, heartbeat/log stream | Bots that run unattended must fail safe |
+| 14 | Publish strategy/course lesson from the editor (community/course link) | Ties into Tradoor courses (§TRADOOR_PLAN Phase 3) |
+| 15 | Pyodide instant-run for tiny snippets (indicator experiments) | Fast feedback without server queue |
+
+*Out of scope for Algo v1: general JS/TS projects, Git UI, debugger/DAP,
+collaborative editing, extension marketplace, code-server/Theia full IDE.*
 
 *Snapshot 2026-12-26 via GitHub API (stars/licence/push dates) + project docs.
 Re-verify before committing money — editors move fast.*
