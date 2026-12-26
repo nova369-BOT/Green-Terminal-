@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRADOOR — Layout Prototype</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">
+    <div class="brand-mark">T</div>
+    <div>
+      <div class="brand-name">TRADOOR</div>
+      <div class="brand-sub">Trade · Learn · Belong</div>
+    </div>
+  </div>
+  <nav id="mainnav" aria-label="Tradoor sections">
+    <button data-view="trade" class="nav-btn">Markets</button>
+    <button data-view="trade" class="nav-btn">Charts</button>
+    <button data-view="trade" class="nav-btn">Backtest</button>
+    <button data-view="trade" class="nav-btn">Orders</button>
+    <button data-view="community" class="nav-btn active">Community</button>
+    <button data-view="courses" class="nav-btn">Courses</button>
+  </nav>
+  <div class="top-right">
+    <span class="proto-chip" title="Layout only — no real backend, no real payments">LAYOUT PROTOTYPE</span>
+    <div class="avatar" title="Adaeze — Trader">A</div>
+  </div>
+</header>
+
+<!-- ===================== TRADING ===================== -->
+<main id="view-trade" class="view hidden">
+  <aside class="watchlist">
+    <h3>Watchlist</h3>
+    <div class="wl-row active"><span>BTCUSDT</span><b class="up">$67,420</b></div>
+    <div class="wl-row"><span>ETHUSDT</span><b class="up">$3,512</b></div>
+    <div class="wl-row"><span>XAUUSD</span><b class="down">$2,914</b></div>
+    <div class="wl-row"><span>EURUSD</span><b class="down">1.0842</b></div>
+    <div class="wl-row"><span>NGN/USD</span><b>1,540</b></div>
+    <div class="side-note">Paper account<br><b>$10,000.00</b></div>
+  </aside>
+  <section class="chart-pane">
+    <div class="chart-head">
+      <div><strong>BTCUSDT</strong> <span class="muted">· 15m · Spot</span></div>
+      <div><span id="last-price" class="price">67,420</span> <span class="up">+2.4%</span></div>
+    </div>
+    <canvas id="chart" width="1100" height="430"></canvas>
+    <div class="positions">
+      <h4>Open positions (paper)</h4>
+      <table>
+        <tr><th>Symbol</th><th>Side</th><th>Size</th><th>Entry</th><th>P&amp;L</th></tr>
+        <tr><td>BTCUSDT</td><td class="up">LONG</td><td>0.25</td><td>66,100</td><td class="up">+$330.00</td></tr>
+        <tr><td>XAUUSD</td><td class="down">SHORT</td><td>10</td><td>2,930</td><td class="down">-$160.00</td></tr>
+      </table>
+    </div>
+  </section>
+  <aside class="order-panel">
+    <h3>Place order</h3>
+    <label>Size (BTC)</label><input id="ord-size" value="0.10">
+    <label>Stop loss</label><input value="65,800">
+    <label>Take profit</label><input value="69,500">
+    <button class="btn-buy" id="btn-long">BUY / LONG</button>
+    <button class="btn-sell" id="btn-short">SELL / SHORT</button>
+    <p class="muted small">Prototype: buttons only show a toast — nothing is sent to a broker.</p>
+    <div class="community-teaser">
+      <b>Community is one tap away</b>
+      <p>Chat with traders while you trade.</p>
+      <button class="btn-gold" data-goto="community">Open Community →</button>
+    </div>
+  </aside>
+</main>
+
+<!-- ===================== COMMUNITY ===================== -->
+<main id="view-community" class="view">
+  <aside class="channels">
+    <div class="server-name">TRADING FLOOR <span class="muted">▾</span></div>
+    <div class="cat">TEXT CHANNELS</div>
+    <button class="chan" data-chan="announcements"># announcements</button>
+    <button class="chan active" data-chan="general"># general</button>
+    <button class="chan" data-chan="charts"># charts-help</button>
+    <button class="chan" data-chan="coursechat"># course-chat</button>
+    <div class="cat">VOICE CHANNELS</div>
+    <button class="chan voice" id="voice-room">♪ Trading Floor <span class="count" id="voice-count">3</span></button>
+    <button class="chan voice" id="class-room">♪ Live Class — Risk <span class="live-dot"></span></button>
+    <div class="cat">MY COURSES</div>
+    <button class="chan" data-goto="courses">▸ My courses <span class="count" id="mycourse-count">2</span></button>
+    <div class="me-card">
+      <div class="avatar sm">A</div>
+      <div><b>Adaeze</b><br><span class="muted small">Trader · PRO</span></div>
+      <span class="conn">● connected</span>
+    </div>
+  </aside>
+
+  <section class="chat-pane">
+    <div class="chat-head">
+      <strong id="chan-title"># general</strong>
+      <span class="muted">Welcome traders — be kind, no signals spam.</span>
+      <span class="flex"></span>
+      <span class="muted" id="voice-status">♪ voice room open</span>
+    </div>
+    <div id="messages" class="messages"></div>
+    <form id="composer">
+      <input id="composer-input" placeholder="Message #general …  (prototype: sends only in your browser)" autocomplete="off">
+      <button type="submit" class="btn-gold">Send</button>
+    </form>
+  </section>
+
+  <aside class="live-panel" id="live-panel">
+    <div class="live-head">● LIVE CLASS</div>
+    <canvas id="live-chart" width="520" height="300"></canvas>
+    <b>Risk Management Q&amp;A</b>
+    <p class="muted small" id="live-meta">Screen share · 48 watching</p>
+    <button class="btn-buy" id="join-class">Join voice room</button>
+    <div class="members" id="voice-members">
+      <div class="member"><span class="avatar sm gold">A</span> Adaeze (teacher)</div>
+      <div class="member"><span class="avatar sm">B</span> Bola</div>
+      <div class="member"><span class="avatar sm green">C</span> Chidi</div>
+    </div>
+  </aside>
+</main>
+
+<!-- ===================== COURSES ===================== -->
+<main id="view-courses" class="view hidden">
+  <div class="courses-wrap">
+    <h2>Marketplace</h2>
+    <p class="muted">Buy a course here — or tap a course card someone shared in chat. Same course, same access.</p>
+    <div class="course-grid" id="course-grid"></div>
+    <h2 style="margin-top:34px">My courses</h2>
+    <div id="my-courses" class="my-courses"></div>
+  </div>
+</main>
+
+<!-- checkout modal (LAYOUT only — simulated, no real payment) -->
+<div id="checkout" class="modal hidden" role="dialog" aria-label="Checkout prototype">
+  <div class="modal-card">
+    <button class="modal-x" id="checkout-close">×</button>
+    <h3>Checkout — prototype</h3>
+    <p class="muted">In the real Tradoor this is Paystack/Flutterwave. Here nothing is charged.</p>
+    <div class="sum-row"><span id="ck-title">Course</span><b id="ck-price">₦0</b></div>
+    <div class="sum-row"><span>Access</span><b>Lifetime + private channel</b></div>
+    <div class="sum-row total"><span>Total</span><b id="ck-total">₦0</b></div>
+    <button class="btn-gold wide" id="ck-pay">Pay now (simulated)</button>
+    <p class="muted small" id="ck-note">On success: Student role + private course channel unlock automatically.</p>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>

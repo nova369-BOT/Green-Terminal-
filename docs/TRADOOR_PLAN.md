@@ -24,6 +24,12 @@ Images: [1 Architecture](#1-the-structure-picture) ·
 → the app talks to **three engines**: Trading Core, Community (Sharkord),
 Courses & Payments. Everything runs in Docker on one server to start.
 
+> **Actual clickable layout** (not just pictures):
+> [`../tradoor-prototype/`](../tradoor-prototype/README.md) — run
+> `python3 -m http.server 8088 --bind 0.0.0.0` inside it. Trading view,
+> Community view with course cards, Courses marketplace, and a simulated
+> buy-flow all work in-browser (layout/prototype only, no backend).
+
 ## 2. What users see (desktop)
 
 ![Tradoor desktop mockup — Community tab with a course card in chat](tradoor-plan/images/2-desktop-mockup.png)
