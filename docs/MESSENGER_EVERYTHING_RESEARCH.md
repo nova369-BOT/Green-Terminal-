@@ -304,6 +304,65 @@ score would jump; until then it sits with Signal/Telegram as
 "learn from it," just with a prettier Discord-like UI and a bot SDK
 you *can* legally use (Apache-2.0 `mezon-js`) to build on their platform.
 
+### Like Mezon, but MIT + full open server — Sharkord (found 2026-12-26)
+
+[Sharkord/sharkord](https://github.com/Sharkord/sharkord) — **1,656★,
+169 forks, MIT (verified LICENSE file, not just a README claim),
+TypeScript (Bun + React), pushed 2026-12-26.** Demo:
+<https://demo.sharkord.com>. This is the closest match to "Mezon-like,
+MIT, advanced, no private server":
+
+- **Discord/Mezon shape:** servers with categories, text + voice
+  channels, DMs, roles/permissions with per-channel overrides, custom
+  emoji, @mentions/channel references, invites (usage limits, auto-role)
+- **Rich chat:** threads, replies, reactions, pins, search
+- **Advanced calls built in:** voice channels with video + screen
+  sharing over a **built-in mediasoup SFU** — no separate private
+  media server, no third-party calling platform needed
+- **Files:** uploads with per-user storage quotas + optional signed URLs
+- **Extensible:** plugin SDK extending both server and client
+- **Truly self-hostable:** single binary (Linux/mac/win) or one
+  `docker run` (web/API on 4991, voice/video on 40000 TCP+UDP). Your
+  server, your data — the exact thing Mezon's repo cannot give you.
+- Clients: web (in the server) + desktop app
+  ([Sharkord/sharkord-desktop](https://github.com/Sharkord/sharkord-desktop));
+  Android exists as a community MIT client
+  ([Vigno04/sharkord-android](https://github.com/Vigno04/sharkord-android)).
+
+**Honest gaps vs Mezon/Rocket.Chat:**
+
+- ⚠️ **Alpha software** — README warns "bugs, incomplete features and
+  breaking changes are to be expected"; positioned for small groups.
+  Not yet proven at large/public scale like Rocket.Chat.
+- ⚠️ **No course selling/payments** (true of every messenger here —
+  add the Medusa module from §6), no E2EE advertised (encrypted
+  transport, server-stored messages), no federation, no stories/
+  broadcast channels or discovery feed, no built-in AI translation/
+  summaries, no meeting recording advertised.
+- ⚠️ Local accounts focus — no Google/OIDC SSO advertised in core.
+
+**Other MIT/MIT-core options found, ranked for this brief:**
+
+| Repo | ★ | Licence | Server included? | Why not No.1 |
+|---|---|---|---|---|
+| **Sharkord** | 1,656 | **MIT** | ✅ binary/Docker + mediasoup SFU | Alpha; small-group scope |
+| [RocketChat/Rocket.Chat](https://github.com/RocketChat/Rocket.Chat) | 46,849 | MIT core (`ee/` paid) | ✅ full server + LiveKit-native video | Slack/workspace shape, not Discord voice-channel-first; version-check gated features |
+| [flarum/framework](https://github.com/flarum/framework) | 6,777 | **MIT** | ✅ PHP forum server | Community *forum* (tags/discussions), no realtime voice/video chat |
+| sentrionic/Valkyrie | 333 | MIT | tutorial-grade Go/React clone | Last push Jun 2023 — stale, not production-hardened |
+| blindrun/outpost-chat | 9 | MIT | Docker, voice/video/roles | Brand-new, 9 stars — unproven |
+
+**Near misses that are the most Mezon/Discord-like but NOT MIT**
+(AGPL-3.0 — fine only if you accept publishing modifications when
+hosting): [Fluxer](https://github.com/fluxerapp/fluxer) 11,875★ ·
+[Spacebar server](https://github.com/spacebarchat/server) 2,234★
+(Discord backend reimplementation) ·
+[Stoat self-hosted](https://github.com/stoatchat/self-hosted) 2,717★.
+Apache-2.0 honourable mention if "MIT-like permissive" is acceptable:
+[Zulip](https://github.com/zulip/zulip) (no native calls) and
+[Continuwuity](https://github.com/continuwuity/continuwuity) Matrix
+server (no Discord UI). **Strict-MIT + Discord-like + own server +
+voice/video ⇒ Sharkord is the find; production-maturity ⇒ Rocket.Chat.**
+
 ### Discourse / Mastodon — community add-ons, not messengers
 If you later want public forums (course Q&A) or a federated social feed,
 Discourse (GPL-2.0) and Mastodon (AGPL-3.0) are the standard open
