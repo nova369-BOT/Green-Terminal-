@@ -219,6 +219,52 @@ No omnichannel, no courses — same build list as Rocket.Chat, longer ops list.
   connect it to. Use as your "every feature possible" wishlist (§6 &
   the CSV).
 
+### Mezon — beautiful Discord-like product, client-only open source (checked 2026-12-26)
+
+[mezonai/mezon](https://github.com/mezonai/mezon) — 2,048★, 64 forks,
+TypeScript (Nx/React web monorepo: `chat`, `admin`, `discover` apps),
+created Jan 2024, pushed 2026-12-26, 98 open issues. Vietnam-based
+"Live, Work, and Play" community platform (Discord "clans" model).
+
+**Claimed product features (on their hosted mezon.ai service):** rich
+text/Markdown, threads, reactions, file sharing up to 500 MB, HD
+voice/video for up to 1,000 users, screen sharing, recording/streaming,
+E2EE + zero-knowledge claims, custom roles/permissions, smart
+notifications, calendar events with RSVP, AI moderation/translation/
+meeting summaries, REST/WebSocket APIs, bot framework + SDKs
+(JS Apache-2.0, Go, Java, Python, .NET), 100+ integrations, bot/app
+store, community discovery, creator economy (premium memberships,
+token rewards on their MMN chain).
+
+**Why it is NOT a drop-in base like Rocket.Chat:**
+
+1. **This repo is the web client only.** Their server is a custom C
+   stack (`mezon-sfu`, `libmezia`, `mezon-proto-server`, Valkey +
+   ScyllaDB + io_uring) that is **not published** in the org. The
+   README-linked desktop/iOS/Android repos return 404, and the local
+   dev guide tells you to copy login tokens from production mezon.ai —
+   i.e. the client talks to *their* hosted backend. Forking it gives
+   you a front-end; you would still have to build/buy the entire server,
+   SFU and mobile apps yourself (the Telegram trap, §4).
+2. **Licence ambiguity:** README says "MIT — free for personal and
+   commercial use", but there is **no LICENSE file** in the repo
+   (GitHub reports licence: none). Get written clarification before any
+   commercial fork. (`mezon-js` SDK *is* Apache-2.0.)
+3. **No course selling/LMS** — premium memberships + tokens are paid
+   community/crypto mechanics on their platform, not a course shop
+   (checkout, lessons, progress, certificates). Token/chain features
+   also add regulatory complexity in Nigeria/internationally.
+4. Scale gap: 2k★/64 forks vs Rocket.Chat 46.8k★/14.4k forks —
+   community answers, deploy guides and production hardening differ hugely.
+
+**Verdict:** use Mezon as (a) design inspiration — clans, discovery,
+admin dashboard, creator-economy ideas — or (b) a platform to build a
+*bot / channel app on* via their SDKs to reach Mezon's existing users.
+Do not choose it as the self-hosted foundation unless Mezon publishes
+the server + a real LICENSE and confirms self-hosting rights. The
+"every feature" claims (1,000-user calls, E2EE, AI summaries) belong to
+their closed hosted backend, not to anything you can `docker compose up`.
+
 ### Discourse / Mastodon — community add-ons, not messengers
 If you later want public forums (course Q&A) or a federated social feed,
 Discourse (GPL-2.0) and Mastodon (AGPL-3.0) are the standard open
