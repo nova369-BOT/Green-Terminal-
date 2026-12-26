@@ -24,6 +24,11 @@ python3 -m http.server 8088 --bind 0.0.0.0
   Navigator (Expert Advisors + templates), chart panel, MetaEditor-style
   Python editor, Strategy Tester (model selector + simulated results),
   Toolbox tabs (Journal/Trade/History) and an MT5-like status bar.
+  **Visual Test**: press ▶ Visual Test under the chart — bars replay one
+  by one (0.5×–4× speed, Step, scrub slider), BUY/SELL markers appear where
+  your template's signals fire (MA/RSI/Bollinger), live P&L updates, and
+  finishing the replay fills the Strategy Tester results with the computed
+  metrics. Prototype candles, fills at bar close.
   Python strategy editor **for algo scripts only**: load the
   MA/RSI/Bollinger templates, edit code (line numbers, Tab key works),
   tweak Symbol/Timeframe/Capital/Fee, press **Run Backtest** → simulated

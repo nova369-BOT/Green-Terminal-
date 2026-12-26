@@ -130,6 +130,12 @@ button{font:inherit;cursor:pointer}
 .mt5-chart-panel{border-bottom:1px solid var(--line);background:#0a0f0c;padding:10px 14px 12px;flex:none}
 .mt5-chart-head{display:flex;justify-content:space-between;gap:10px;font:700 12px var(--mono);margin-bottom:8px}
 #mt5-chart{width:100%;height:150px;display:block;background:#0a0f0c;border:1px solid var(--line);border-radius:10px}
+.vt-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.vt-btn{padding:8px 13px;font-size:12px;border-radius:8px}
+.vt-select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 8px;font-size:12px}
+#vt-scrub{flex:1;min-width:140px;accent-color:var(--green)}
+#vt-progress{font-family:var(--mono);white-space:nowrap}
+#vt-live{font:700 12px var(--mono);margin-left:auto;white-space:nowrap}
 .editor-wrap{min-height:150px}
 .tester-label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);margin-bottom:8px}
 .tester-select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px 10px}

@@ -406,34 +406,206 @@ $("#algo-run-top").addEventListener("click", (e) => runBacktest(e.currentTarget)
 
 /* ---------- MT5-style shell: Market Watch, chart, Toolbox (prototype) ---------- */
 const MW_BASE = { BTCUSDT: 97420, ETHUSDT: 3412, XAUUSD: 2915.4, EURUSD: 1.0842 };
-function drawMt5Chart() {
-  const cv = $("#mt5-chart"); if (!cv) return;
-  const g = cv.getContext("2d"), W = cv.width, H = cv.height;
+/* Visual Tester (MT5 visual-mode style): replay bars, EA trades marked live.
+   Prototype engine: deterministic candles, template-matching signals
+   (MA cross / RSI / Bollinger), fills at bar close, fees from params. */
+const VT_N = 120;
+let VT = null, vtRevealed = VT_N, vtTimer = null;
+function vtParam(code, re, fallback) { const m = code.match(re); return m ? parseFloat(m[1]) : fallback; }
+function emaSeries(closes, p) {
+  const k = 2 / (p + 1), out = [];
+  let e = closes[0];
+  closes.forEach((c, i) => { e = i ? c * k + e * (1 - k) : c; out.push(e); });
+  return out;
+}
+function rsiSeries(closes, p) {
+  const out = new Array(closes.length).fill(null);
+  for (let i = p; i < closes.length; i++) {
+    let g = 0, l = 0;
+    for (let j = i - p + 1; j <= i; j++) { const d = closes[j] - closes[j - 1]; if (d >= 0) g += d; else l -= d; }
+    out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
+  }
+  return out;
+}
+function bbSeries(closes, p, mult) {
+  const up = new Array(closes.length).fill(null), lo = new Array(closes.length).fill(null);
+  for (let i = p - 1; i < closes.length; i++) {
+    let s = 0; for (let j = i - p + 1; j <= i; j++) s += closes[j];
+    const mean = s / p; let varSum = 0;
+    for (let j = i - p + 1; j <= i; j++) varSum += (closes[j] - mean) ** 2;
+    const sd = Math.sqrt(varSum / p);
+    up[i] = mean + mult * sd; lo[i] = mean - mult * sd;
+  }
+  return { up, lo };
+}
+function prepareVisual() {
   const sym = ($("#p-symbol").value || "BTCUSDT").trim();
-  const r = seededRand(hashCode("mt5-chart" + sym));
+  const tf = ($("#p-tf").value || "15m").trim();
+  const code = algoCode.value || "";
+  const cap = parseFloat($("#p-cap").value) || 10000;
+  const feePct = parseFloat($("#p-fee").value) || 0;
+  const r = seededRand(hashCode("vt" + sym + tf));
   let v = MW_BASE[sym] || 100;
   const candles = [];
-  for (let i = 0; i < 42; i++) {
-    const o = v; const drift = (r() - 0.48) * v * 0.004;
-    const c = o + drift;
-    candles.push({ o, c, h: Math.max(o, c) + r() * v * 0.0012, l: Math.min(o, c) - r() * v * 0.0012 });
+  for (let i = 0; i < VT_N; i++) {
+    const o = v;
+    const c = o * (1 + (r() - 0.5) * 0.008 + Math.sin(i / 9) * 0.0035);
+    candles.push({ o, h: Math.max(o, c) * (1 + r() * 0.0012), l: Math.min(o, c) * (1 - r() * 0.0012), c });
     v = c;
   }
-  const lo = Math.min(...candles.map((x) => x.l)), hi = Math.max(...candles.map((x) => x.h));
-  const y = (val) => H - ((val - lo) / (hi - lo || 1)) * (H - 24) - 12;
+  const closes = candles.map((x) => x.c);
+  const mode = /bollinger/i.test(code) ? "bb" : (/rsi/i.test(code) ? "rsi" : "ma");
+  const fastP = vtParam(code, /"fast"\s*:\s*(\d+)/, 9), slowP = vtParam(code, /"slow"\s*:\s*(\d+)/, 21);
+  const rsiP = vtParam(code, /"period"\s*:\s*(\d+)/, 14);
+  const over = vtParam(code, /"oversold"\s*:\s*(\d+)/, 30), under = vtParam(code, /"overbought"\s*:\s*(\d+)/, 70);
+  const bbMult = vtParam(code, /"mult"\s*:\s*([\d.]+)/, 2);
+  const emaF = emaSeries(closes, fastP), emaS = emaSeries(closes, slowP);
+  const rsi = rsiSeries(closes, rsiP);
+  const bb = bbSeries(closes, rsiP === 14 ? 20 : rsiP, bbMult);
+  const enterAt = (i) => mode === "ma" ? (i > 0 && emaF[i - 1] <= emaS[i - 1] && emaF[i] > emaS[i])
+    : mode === "rsi" ? (rsi[i] !== null && rsi[i] < over)
+    : (bb.up[i] !== null && closes[i] > bb.up[i]);
+  const exitAt = (i) => mode === "ma" ? (i > 0 && emaF[i - 1] >= emaS[i - 1] && emaF[i] < emaS[i])
+    : mode === "rsi" ? (rsi[i] !== null && rsi[i] > under)
+    : (bb.lo[i] !== null && closes[i] < bb.lo[i]);
+  const trades = [], equity = [];
+  let pos = null, realized = 0;
+  closes.forEach((price, i) => {
+    if (!pos && enterAt(i)) {
+      const qty = cap / price, feeIn = price * qty * feePct / 100;
+      pos = { entryIdx: i, entry: price, qty, feeIn };
+      trades.push({ side: "BUY", i, price, pnl: null });
+    } else if (pos && exitAt(i)) {
+      const feeOut = price * pos.qty * feePct / 100;
+      const pnl = (price - pos.entry) * pos.qty - pos.feeIn - feeOut;
+      realized += pnl;
+      trades.push({ side: "SELL", i, price, pnl });
+      pos = null;
+    }
+    equity.push(cap + realized + (pos ? (price - pos.entry) * pos.qty - pos.feeIn : 0));
+  });
+  VT = { candles, closes, trades, equity, mode, sym, tf, cap };
+  const scrub = $("#vt-scrub"); if (scrub) scrub.max = VT_N - 1;
+  return VT;
+}
+function vtMetrics(upto) {
+  const eq = VT.equity.slice(0, upto);
+  const closed = VT.trades.filter((t) => t.side === "SELL" && t.i < upto);
+  let peak = -Infinity, maxdd = 0;
+  eq.forEach((e) => { peak = Math.max(peak, e); if (peak > 0) maxdd = Math.max(maxdd, (peak - e) / peak * 100); });
+  const wins = closed.filter((t) => t.pnl >= 0), losses = closed.filter((t) => t.pnl < 0);
+  const gw = wins.reduce((s, t) => s + t.pnl, 0), gl = Math.abs(losses.reduce((s, t) => s + t.pnl, 0));
+  return {
+    pnl: (eq.length ? eq[eq.length - 1] : VT.cap) - VT.cap, maxdd,
+    pf: gl > 0 ? gw / gl : (gw > 0 ? 9.99 : 0),
+    trades: closed.length, winRate: closed.length ? Math.round(wins.length / closed.length * 100) : 0, closed,
+  };
+}
+function drawVisualChart(upto) {
+  const cv = $("#mt5-chart"); if (!cv) return;
+  if (!VT) prepareVisual();
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const lo = Math.min(...VT.candles.map((x) => x.l)), hi = Math.max(...VT.candles.map((x) => x.h));
+  const pad = (hi - lo) * 0.08 || 1;
+  const y = (val) => H - ((val - (lo - pad)) / ((hi + pad) - (lo - pad))) * (H - 24) - 12;
   g.fillStyle = "#0a0f0c"; g.fillRect(0, 0, W, H);
   g.strokeStyle = "#1f2937"; g.lineWidth = 1;
   for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, (H / 4) * i); g.lineTo(W, (H / 4) * i); g.stroke(); }
-  const step = W / candles.length, bw = Math.max(4, step * 0.55);
-  candles.forEach((cd, i) => {
-    const x = i * step + step / 2, up = cd.c >= cd.o;
+  const step = W / VT_N, bw = Math.max(3, step * 0.55);
+  const xAt = (i) => i * step + step / 2;
+  VT.candles.slice(0, upto).forEach((cd, i) => {
+    const x = xAt(i), up = cd.c >= cd.o;
     g.strokeStyle = up ? "#34d399" : "#f87171"; g.fillStyle = g.strokeStyle;
     g.beginPath(); g.moveTo(x, y(cd.h)); g.lineTo(x, y(cd.l)); g.stroke();
     const top = y(Math.max(cd.o, cd.c)), bot = y(Math.min(cd.o, cd.c));
     g.fillRect(x - bw / 2, top, bw, Math.max(2, bot - top));
   });
-  const t = $("#mt5-chart-title");
-  if (t) t.textContent = sym + " · " + ($("#p-tf").value || "15m");
+  VT.trades.filter((t) => t.i < upto).forEach((t) => {
+    const x = xAt(t.i), buy = t.side === "BUY";
+    const yy = buy ? y(VT.candles[t.i].l) + 16 : y(VT.candles[t.i].h) - 16;
+    g.fillStyle = buy ? "#34d399" : "#f87171";
+    g.beginPath();
+    if (buy) { g.moveTo(x, yy - 8); g.lineTo(x - 7, yy + 5); g.lineTo(x + 7, yy + 5); }
+    else { g.moveTo(x, yy + 8); g.lineTo(x - 7, yy - 5); g.lineTo(x + 7, yy - 5); }
+    g.closePath(); g.fill();
+    g.font = "700 13px ui-monospace,monospace"; g.textAlign = "center";
+    g.fillText(t.side, x, buy ? yy + 22 : yy - 14);
+  });
+  const tEl = $("#mt5-chart-title");
+  const modeName = VT.mode === "ma" ? "MA cross" : VT.mode === "rsi" ? "RSI" : "Bollinger";
+  if (tEl) tEl.textContent = VT.sym + " · " + VT.tf + " — Visual Test (" + modeName + ")";
+  const m = vtMetrics(upto);
+  const prog = $("#vt-progress"); if (prog) prog.textContent = upto + " / " + VT_N + " bars";
+  const live = $("#vt-live");
+  if (live) {
+    live.textContent = "P&L " + (m.pnl >= 0 ? "+" : "-") + "$" + Math.abs(Math.round(m.pnl)).toLocaleString("en-US") + " · Closed " + m.trades;
+    live.className = m.pnl >= 0 ? "up" : "down";
+    live.id = "vt-live";
+  }
+  const scrub = $("#vt-scrub"); if (scrub) scrub.value = Math.min(upto, VT_N - 1);
+}
+function vtStop() {
+  clearInterval(vtTimer); vtTimer = null;
+  const b = $("#vt-play"); if (b) b.textContent = "▶ Visual Test";
+}
+function finishVisual() {
+  vtStop();
+  const m = vtMetrics(VT_N);
+  $("#bt-empty").classList.add("hidden");
+  $("#bt-results").classList.remove("hidden");
+  const pnlEl = $("#m-pnl");
+  pnlEl.textContent = (m.pnl >= 0 ? "+" : "-") + "$" + Math.abs(Math.round(m.pnl)).toLocaleString("en-US");
+  pnlEl.className = m.pnl >= 0 ? "up" : "down";
+  $("#m-pf").textContent = m.pf ? m.pf.toFixed(2) : "—";
+  const rets = VT.equity.slice(1).map((e, i) => (e - VT.equity[i]) / (VT.equity[i] || 1));
+  const mean = rets.reduce((s, x) => s + x, 0) / Math.max(1, rets.length);
+  const sd = Math.sqrt(rets.reduce((s, x) => s + (x - mean) ** 2, 0) / Math.max(1, rets.length));
+  $("#m-sharpe").textContent = sd > 0 ? (mean / sd).toFixed(2) : "0.00";
+  $("#m-dd").textContent = "-" + m.maxdd.toFixed(1) + "%";
+  $("#m-trades").textContent = m.trades;
+  $("#m-win").textContent = m.winRate + "%";
+  const cv = $("#equity"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  g.fillStyle = "#0a0f0c"; g.fillRect(0, 0, W, H);
+  const lo = Math.min(...VT.equity) * 0.998, hi = Math.max(...VT.equity) * 1.002;
+  const y = (val) => H - ((val - lo) / (hi - lo || 1)) * (H - 16) - 8;
+  g.strokeStyle = "#374151"; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(0, y(VT.cap)); g.lineTo(W, y(VT.cap)); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = m.pnl >= 0 ? "#34d399" : "#f87171"; g.lineWidth = 3; g.beginPath();
+  VT.equity.forEach((p, i) => { const x = (i / (VT.equity.length - 1)) * (W - 8) + 4; i ? g.lineTo(x, y(p)) : g.moveTo(x, y(p)); });
+  g.stroke();
+  $("#bt-trades").innerHTML = m.closed.slice(-5).reverse().map((t) =>
+    `<div class="t-row"><span>${VT.sym}</span><span class="up">BUY→SELL</span><span class="${t.pnl >= 0 ? "up" : "down"}">${t.pnl >= 0 ? "+" : ""}$${Math.round(t.pnl).toLocaleString("en-US")}</span></div>`).join("") || `<div class="t-row"><span>No closed trades in visual run</span></div>`;
+  $$(".toolbox-tab").forEach((x) => x.classList.toggle("active", x.dataset.toolbox === "journal"));
+  const logEl = $("#algo-log");
+  logEl.textContent = "— visual test complete (prototype engine, " + VT.mode + ") —";
+  algoLog("Replayed " + VT_N + " bars: " + m.trades + " closed trades, net " + (m.pnl >= 0 ? "+" : "") + "$" + Math.round(m.pnl).toLocaleString("en-US") + ", max DD -" + m.maxdd.toFixed(1) + "%.");
+  algoLog("Sharpe shown is per-bar (prototype). Real data/tick replay arrives with the MT2 engine.");
+  toast("Visual Test complete — markers show every entry/exit on the chart.");
+}
+function vtAdvance(n) {
+  vtRevealed = Math.max(0, Math.min(VT_N, vtRevealed + n));
+  drawVisualChart(vtRevealed);
+  if (vtRevealed >= VT_N) finishVisual();
+}
+$("#vt-play").addEventListener("click", () => {
+  if (vtTimer) { vtStop(); return; }
+  if (vtRevealed >= VT_N) { prepareVisual(); vtRevealed = 0; }
+  const btn = $("#vt-play"); btn.textContent = "❚❚ Pause";
+  const speed = parseFloat($("#vt-speed").value) || 1;
+  vtTimer = setInterval(() => vtAdvance(1), Math.max(40, 450 / speed));
+});
+$("#vt-step").addEventListener("click", () => { vtStop(); vtAdvance(1); });
+$("#vt-speed").addEventListener("change", () => { if (vtTimer) { vtStop(); $("#vt-play").click(); } });
+$("#vt-scrub").addEventListener("input", (e) => {
+  vtStop();
+  vtRevealed = parseInt(e.target.value, 10) + 1;
+  drawVisualChart(vtRevealed);
+  if (vtRevealed >= VT_N) finishVisual();
+});
+function drawMt5Chart() {
+  vtStop();
+  prepareVisual();
+  vtRevealed = VT_N;
+  drawVisualChart(VT_N);
 }
 $$(".mw-row[data-symbol]").forEach((row) => row.addEventListener("click", () => {
   $("#p-symbol").value = row.dataset.symbol;

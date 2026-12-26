@@ -103,8 +103,22 @@
       <button class="btn-gold" id="algo-run-top">▶ Run Backtest</button>
     </div>
     <div class="mt5-chart-panel">
-      <div class="mt5-chart-head"><span id="mt5-chart-title">BTCUSDT · 15m</span><span class="muted small">Chart — prototype candles · visual tester replay comes with real engine</span></div>
+      <div class="mt5-chart-head"><span id="mt5-chart-title">BTCUSDT · 15m</span><span class="muted small">Visual Tester — replay bars, watch the EA trade</span></div>
       <canvas id="mt5-chart" width="1000" height="300"></canvas>
+      <div class="vt-controls">
+        <button class="btn-gold vt-btn" id="vt-play">▶ Visual Test</button>
+        <button class="btn-preview vt-btn" id="vt-step">Step ▸</button>
+        <select id="vt-speed" class="vt-select" aria-label="Replay speed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+        </select>
+        <input type="range" id="vt-scrub" min="0" max="119" value="119" aria-label="Scrub through the test">
+        <span id="vt-progress" class="small muted">120 / 120 bars</span>
+        <span id="vt-live">P&amp;L $0 · Closed 0</span>
+      </div>
+      <div class="muted small" style="margin-top:6px">Prototype candles · signals from your loaded template (MA / RSI / Bollinger) · fills at bar close · fees from params below. Real market data + tick replay come with the MT2 engine.</div>
     </div>
     <div class="editor-wrap">
       <div id="line-numbers" aria-hidden="true">1</div>

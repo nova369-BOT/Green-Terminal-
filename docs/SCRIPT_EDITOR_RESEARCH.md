@@ -371,5 +371,36 @@ correctness-check CI discipline regardless of engine choice.
 *Out of scope for Algo v1: general JS/TS projects, Git UI, debugger/DAP,
 collaborative editing, extension marketplace, code-server/Theia full IDE.*
 
+## 11. Visual backtest (MT5 visual mode equivalent)
+
+**What it is:** MT5's Strategy Tester *visual mode* replays history
+bar-by-bar (or tick-by-tick) on the chart while the EA trades — pause,
+speed control, jump-to-date, markers on every entry/exit, live
+balance/equity. GitHub searches for a standalone “visual backtester”
+found no serious popular project; visual replay is a **feature of the
+engines/UIs**, not a separate category:
+
+| Existing visual support | Notes |
+|---|---|
+| Jesse (MIT core, §9) | Debug mode + interactive charts showing candles, indicators, orders and completed trades across backtest/paper/live — closest ready-made visual tester, but crypto-first, no slippage model, paid live plugin |
+| Truefill (§10) | MT5-mould desktop chart: bot trades on candles + recorded order-book “true fill” check + holdout report — UX reference, 1-person/new |
+| Freqtrade / backtesting.py | Plotting + WebUI charts (GPL / AGPL — reference only) |
+| NautilusTrader / RaptorBT (§9–§10) | Engines record fills; **visual replay UI is ours to build** on the MT5 shell — which is the plan |
+
+### Implemented in the Tradoor prototype (Algo tab → Visual Test)
+
+- ▶ **Play/Pause** bar replay (120 prototype candles) at 0.5×/1×/2×/4×, **Step** one bar, and a **scrub slider** to jump anywhere (MT5 jump-to-date equivalent)
+- **BUY/SELL triangle markers** drawn where the loaded template fires: MA-cross (EMA fast/slow from `params`), RSI reversion, or Bollinger breakout — detected from your code, parameters parsed from the script
+- **Live P&L + closed-trade count** update as bars reveal; fills at bar close, fees from the params bar
+- On completion the **Strategy Tester panel fills with computed results** (net P&L, profit factor, drawdown, trades, win rate, equity curve, last trades) — a real calculation on the prototype candles, clearly labelled as prototype data (Sharpe is per-bar in the prototype)
+- Market Watch symbol click reloads the chart/tester for that symbol
+
+*Phase 2 (real engine): replay on real candles/ticks with spreads,
+indicator panes, trade-marker click → order details, and speed/jump
+controls — same UI, MT2 engine underneath (§9).*
+
+*Out of scope for Algo v1: general JS/TS projects, Git UI, debugger/DAP,
+collaborative editing, extension marketplace, code-server/Theia full IDE.*
+
 *Snapshot 2026-12-26 via GitHub API (stars/licence/push dates) + project docs.
 Re-verify before committing money — editors move fast.*
