@@ -195,5 +195,47 @@ console + publish-to-community · **E4** debug, collab, AI panel ·
 *Out of scope for Algo v1: general JS/TS projects, Git UI, debugger/DAP,
 collaborative editing, extension marketplace, code-server/Theia full IDE.*
 
+## 7. Code compiler / runner — what actually runs the algo script
+
+**The editor does not compile or run code.** Monaco/CodeMirror only edit
+text, so Tradoor needs this pipeline behind the ▶ Run button:
+
+```
+Your Python strategy.py
+  → Pyright (type-checks, catches errors BEFORE running) + Ruff (parse/lint/format)
+  → CPython compiler (built into Python: source → bytecode) → VM executes it
+  → Sandbox runs it safely → Backtest engine returns metrics/equity/trades
+```
+
+You do **not** download a separate Python compiler — CPython already is
+the compiler + runtime. The real choices are *where* it runs and *how
+fast*:
+
+### Verified GitHub snapshot (2026-12-26, GitHub API)
+
+| Project | ★ | Licence | Role for Algo |
+|---|---|---|---|
+| [python/cpython](https://github.com/python/cpython) | 76,905 | PSF (LICENSE file) | **The compiler+VM itself.** Compiles Python to bytecode, executes it. Default runtime everywhere |
+| [pyodide/pyodide](https://github.com/pyodide/pyodide) | 14,996 | MPL-2.0 | **Browser compiler:** CPython compiled to WebAssembly (Emscripten) — runs Python inside the user's browser tab/Worker. Instant snippet/indicator tests, NumPy/pandas built in. Limits: no threads/processes/sockets in browser, only prebuilt/pure-Python packages, few-seconds first load |
+| [engineer-man/piston](https://github.com/engineer-man/piston) | 2,852 | MIT | **Server runner (recommended):** self-hosted sandboxed execution engine for untrusted code — Docker + cgroup limits, timeouts, no network. ⚠️ Its *public* API stopped being free for commercial projects (Feb 2026) — self-host your own instance |
+| [judge0/judge0](https://github.com/judge0/judge0) | 4,546 | GPL-3.0 | Alternative sandboxed runner — GPL, prefer Piston for a commercial product |
+| [numba/numba](https://github.com/numba/numba) | 11,252 | BSD-2-Clause | **Speed compiler (later):** LLVM JIT compiles numeric indicator loops (EMA/RSI/ATR over candles) — huge backtest speed-up, only for NumPy numeric code |
+| [cython/cython](https://github.com/cython/cython) | 10,924 | Apache-2.0 | Python→C compiler for hot loops, if profiling ever demands it |
+| [pypy/pypy](https://github.com/pypy/pypy) | 1,849 | PSF-style (LICENSE file) | JIT Python — faster pure-Python loops, but C-extension (pandas/NumPy) compatibility issues; not the default |
+| [Nuitka/Nuitka](https://github.com/Nuitka/Nuitka) | 15,299 | AGPL-3.0 | Python→executable compiler — AGPL copyleft, avoid here |
+| [bytecodealliance/wasmtime](https://github.com/bytecodealliance/wasmtime) | 19,047 | Apache-2.0 | WebAssembly runtime — only if a custom strategy DSL is ever compiled to WASM; overkill for v1 |
+| [google/nsjail](https://github.com/google/nsjail) · [firecracker](https://github.com/firecracker-microvm/firecracker) | 4,248 · 38,725 | Apache-2.0 | Hard isolation layers under the runner at scale (namespaces/seccomp, microVMs) |
+| [evanw/esbuild](https://github.com/evanw/esbuild) | 40,400 | MIT | JS/TS compiler/bundler — only relevant if scripts were JS; Python algo path does not need it |
+
+### Recommended Algo compiler stack
+
+1. **Check first (accuracy):** Pyright + Ruff — errors caught before any run.
+2. **Instant preview in browser:** Pyodide (in a Web Worker) — test an indicator/snippet in seconds, no server cost.
+3. **Real backtests on server:** CPython bytecode inside **self-hosted Piston** (Docker sandbox: CPU/memory/time limits, network off, candles passed in as data, metrics come back as JSON). Never run user strategy code directly in the Tradoor app process, and never put broker keys inside the sandbox — a separate trusted service executes validated orders only.
+4. **Speed, only when needed:** Numba for indicator kernels inside the backtest; Cython later if profiling demands it.
+
+*Out of scope for Algo v1: general JS/TS projects, Git UI, debugger/DAP,
+collaborative editing, extension marketplace, code-server/Theia full IDE.*
+
 *Snapshot 2026-12-26 via GitHub API (stars/licence/push dates) + project docs.
 Re-verify before committing money — editors move fast.*
